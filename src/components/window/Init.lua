@@ -2254,8 +2254,8 @@ return function(Config)
 
 		-- Keep the existing Tag API and anchor its holder at the right edge.
 		local tags = topbar.Center
-		tags.AutomaticSize = Enum.AutomaticSize.None
-		tags.Holder.AutomaticSize = Enum.AutomaticSize.None
+		tags.AutomaticSize = Enum.AutomaticSize.Y
+		tags.Holder.AutomaticSize = Enum.AutomaticSize.Y
 		tags.Holder.Size = UDim2.fromScale(1, 1)
 		tags.Holder.UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 		tags.Holder.UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -2273,7 +2273,7 @@ return function(Config)
 				and (topbar.Right.UIListLayout.AbsoluteContentSize.X / Config.WindUI.UIScale + 12) or 12
 			tags.AnchorPoint = Vector2.new(1, 0.5)
 			tags.Position = UDim2.new(1, -right, 0.5, 0)
-			tags.Size = UDim2.new(1, -164 - right, 1, 0)
+			tags.Size = UDim2.new(1, -164 - right, 0, 26)
 		end
 		Creator.AddSignal(topbar:GetPropertyChangedSignal("AbsoluteSize"), layoutTags)
 		Creator.AddSignal(topbar.Right.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), layoutTags)
@@ -2303,7 +2303,7 @@ return function(Config)
 			return control
 		end
 		local hidden = false
-		button("solar:sidebar-code-bold", 0, function()
+		button("panel-left", 0, function()
 			hidden = not hidden
 			sidebar.Visible = not hidden
 			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)
@@ -2329,8 +2329,8 @@ return function(Config)
 			Window.TabModule:SelectTab(index)
 			navigating = false
 		end
-		button("solar:undo-left-round-bold", 24, function() navigate(-1) end)
-		button("solar:undo-right-round-bold", 48, function() navigate(1) end)
+		button("chevron-left", 24, function() navigate(-1) end)
+		button("chevron-right", 48, function() navigate(1) end)
 	end)(Window, Creator)
 
 	return Window
