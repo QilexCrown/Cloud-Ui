@@ -39517,6 +39517,15 @@ end
 		tags.Holder.Size = UDim2.fromScale(1, 1)
 		tags.Holder.UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 		tags.Holder.UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		local tagOrder = 0
+		local function orderTag(child)
+			if child:IsA("GuiObject") then
+				tagOrder = tagOrder + 1
+				child.LayoutOrder = -tagOrder
+			end
+		end
+		for _, child in tags.Holder:GetChildren() do orderTag(child) end
+		Creator.AddSignal(tags.Holder.ChildAdded, orderTag)
 		local function layoutTags()
 			local right = Window.Topbar.ButtonsType == "Default"
 				and (topbar.Right.UIListLayout.AbsoluteContentSize.X / av.WindUI.UIScale + 12) or 12
