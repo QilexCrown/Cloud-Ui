@@ -39510,7 +39510,7 @@ end
 		Creator.AddSignal(topbar.Left.ChildAdded, moveIcon)
 		topbar.Left.Visible = false
 
-		-- Reserve the left rail for navigation and align tags to the far edge.
+		-- Keep the existing Tag API and anchor its holder at the right edge.
 		local tags = topbar.Center
 		tags.AutomaticSize = Enum.AutomaticSize.None
 		tags.Holder.AutomaticSize = Enum.AutomaticSize.None
@@ -39520,7 +39520,8 @@ end
 		local function layoutTags()
 			local right = Window.Topbar.ButtonsType == "Default"
 				and (topbar.Right.UIListLayout.AbsoluteContentSize.X / av.WindUI.UIScale + 12) or 12
-			tags.Position = UDim2.new(0, 208, 0.5, 0)
+			tags.AnchorPoint = Vector2.new(1, 0.5)
+			tags.Position = UDim2.new(1, -right, 0.5, 0)
 			tags.Size = UDim2.new(1, -208 - right, 1, 0)
 		end
 		Creator.AddSignal(topbar:GetPropertyChangedSignal("AbsoluteSize"), layoutTags)
