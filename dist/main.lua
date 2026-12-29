@@ -37311,7 +37311,7 @@ ToggleKey=av.ToggleKey,
 ElementsRadius=av.ElementsRadius,
 Radius=av.Radius or 16,
 Transparent=av.Transparent or false,
-HideSearchBar=av.HideSearchBar~=false,
+HideSearchBar=av.HideSearchBar==true,
 ScrollBarEnabled=av.ScrollBarEnabled or false,
 SideBarWidth=av.SideBarWidth or 200,
 Acrylic=av.Acrylic or false,
@@ -37934,7 +37934,7 @@ FontFace=Font.new(an.Font,Enum.FontWeight.Medium),
 BackgroundTransparency=1,
 TextTransparency=0.35,
 AutomaticSize="XY",
-Parent=aw.UIElements.Main and aw.UIElements.Main.Main.Topbar.Left.Title,
+Parent=aw.UIElements.SidebarHeader and aw.UIElements.SidebarHeader.Title or (aw.UIElements.Main and aw.UIElements.Main.Main.Topbar.Left.Title),
 TextXAlignment="Left",
 TextSize=13,
 LayoutOrder=2,
@@ -39408,9 +39408,16 @@ local S=false
 
 
 
-local T=aq("Search","search",aw.UIElements.SideBarContainer,true)
-T.Size=UDim2.new(1,-aw.UIPadding/2,0,39)
-T.Position=UDim2.new(0,aw.UIPadding/2,0,0)
+		local T = ao("TextButton", {
+			Name = "Search", Text = "", BackgroundTransparency = 1,
+			Parent = aw.UIElements.SideBarContainer,
+			Size = UDim2.fromOffset(36, 36),
+			Position = UDim2.new(1, -40, 0, 11),
+		})
+		local cloudSearchIcon = an.Image("search", "Search", 0, aw.Folder, nil, true)
+		cloudSearchIcon.Size = UDim2.fromOffset(20, 20)
+		cloudSearchIcon.Position = UDim2.fromOffset(8, 8)
+		cloudSearchIcon.Parent = T
 
 an.AddSignal(T.MouseButton1Click,function()
 if S then
@@ -39472,6 +39479,85 @@ end
 
 
 
+
+
+	-- Sidebar identity and navigation controls.
+	(function(Window, Creator)
+		local New = Creator.New
+		local sidebar = Window.UIElements.SideBarContainer
+		local topbar = Window.UIElements.Main.Main.Topbar
+		local header = New("Frame", {
+			Name = "SidebarHeader", Parent = sidebar,
+			Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1,
+		})
+		Window.UIElements.SidebarHeader = header
+		local identity = topbar.Left.Title
+		identity.Parent = header
+		identity.AutomaticSize = Enum.AutomaticSize.None
+		identity.Size = UDim2.new(1, -94, 1, 0)
+		identity.Position = UDim2.fromOffset(48, 0)
+		identity.Title.TextSize = 20
+		local function moveIcon(child)
+			if child:IsA("Frame") then
+				child.Parent = header
+				child.Position = UDim2.new(0, 14, 0.5, -12)
+			end
+		end
+		for _, child in topbar.Left:GetChildren() do moveIcon(child) end
+		Creator.AddSignal(topbar.Left.ChildAdded, moveIcon)
+		topbar.Left.Visible = false
+		Window.UIElements.SideBar.Size = UDim2.new(1, 0, 1, -64)
+		Window.UIElements.SideBarContainer.Content.Size = UDim2.new(1, 0, 1, -64)
+
+		local navigation = New("Frame", {
+			Name = "Navigation", Parent = topbar,
+			Size = UDim2.fromOffset(96, 28),
+			Position = UDim2.new(0, 104, 0.5, -14),
+			BackgroundTransparency = 1,
+		})
+		local function button(icon, x, callback)
+			local control = New("TextButton", {
+				Parent = navigation, Text = "", AutoButtonColor = false,
+				Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(x, 0),
+				BackgroundTransparency = 1,
+			})
+			local image = Creator.Image(icon, icon, 0, Window.Folder, nil, true)
+			image.Size = UDim2.fromOffset(18, 18)
+			image.Position = UDim2.fromOffset(5, 5)
+			image.Parent = control
+			Creator.AddSignal(control.MouseButton1Click, callback)
+			return control
+		end
+		local hidden = false
+		button("panel-left", 0, function()
+			hidden = not hidden
+			sidebar.Visible = not hidden
+			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)
+		end)
+		local history, cursor, navigating = {}, 0, false
+		local originalSelect = Window.TabModule.SelectTab
+		function Window.TabModule:SelectTab(index)
+			local tab = self.Tabs[index]
+			if not tab or tab.Locked then return end
+			originalSelect(self, index)
+			if not navigating and history[cursor] ~= index then
+				for i = #history, cursor + 1, -1 do history[i] = nil end
+				table.insert(history, index)
+				cursor = #history
+			end
+		end
+		local function navigate(direction)
+			local target = cursor + direction
+			local index = history[target]
+			if not index or not Window.TabModule.Tabs[index] or Window.TabModule.Tabs[index].Locked then return end
+			cursor = target
+			navigating = true
+			Window.TabModule:SelectTab(index)
+			navigating = false
+		end
+		button("undo-2", 32, function() navigate(-1) end)
+		button("redo-2", 64, function() navigate(1) end)
+	end)(aw, an)
 
 return aw
 end end end
