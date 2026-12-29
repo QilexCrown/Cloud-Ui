@@ -1,3 +1,13 @@
+# Cloud UI
+
+Cloud UI keeps its window and tab API and now uses the native WindUI v2
+controls, animations, Island, notifications and dialogs. The default window
+is titled **Cloud UI**, author **Qilex**, with radius 22.
+
+See [v2 element usage and testing](docs/V2-elements.md). Run `main_example.lua`
+for the complete showcase. Upstream sources and MIT attribution are preserved
+in `src/vendor/windui-v2` and `THIRD_PARTY_NOTICES.md`.
+
 <!--<h1 align="center">WindUI</h1> -->
 
 <!--

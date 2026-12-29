@@ -1,0 +1,157 @@
+{
+  "upstream_revision": "a595aa256f74dcf4b7106765e86eb35719ee7938",
+  "verification": "Live Roblox client through Potassium; local-only HTTP result receiver",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Load runtime and create Cloud UI window"
+    },
+    {
+      "status": "PASS",
+      "name": "Button"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkbox"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkbox Set"
+    },
+    {
+      "status": "PASS",
+      "name": "Code"
+    },
+    {
+      "status": "PASS",
+      "name": "Colorpicker"
+    },
+    {
+      "status": "PASS",
+      "name": "Dropdown"
+    },
+    {
+      "status": "PASS",
+      "name": "Group"
+    },
+    {
+      "status": "PASS",
+      "name": "Group nested controls"
+    },
+    {
+      "status": "PASS",
+      "name": "HStack"
+    },
+    {
+      "status": "PASS",
+      "name": "HStack nested controls"
+    },
+    {
+      "status": "PASS",
+      "name": "VStack"
+    },
+    {
+      "status": "PASS",
+      "name": "VStack nested controls"
+    },
+    {
+      "status": "PASS",
+      "name": "Image"
+    },
+    {
+      "status": "PASS",
+      "name": "Input"
+    },
+    {
+      "status": "PASS",
+      "name": "Input Set"
+    },
+    {
+      "status": "PASS",
+      "name": "Keybind"
+    },
+    {
+      "status": "PASS",
+      "name": "Label"
+    },
+    {
+      "status": "PASS",
+      "name": "Label Set and Destroy"
+    },
+    {
+      "status": "PASS",
+      "name": "Paragraph"
+    },
+    {
+      "status": "PASS",
+      "name": "Progress"
+    },
+    {
+      "status": "PASS",
+      "name": "Progress Set"
+    },
+    {
+      "status": "PASS",
+      "name": "Space"
+    },
+    {
+      "status": "PASS",
+      "name": "Divider"
+    },
+    {
+      "status": "PASS",
+      "name": "Switch"
+    },
+    {
+      "status": "PASS",
+      "name": "Switch Set"
+    },
+    {
+      "status": "PASS",
+      "name": "Slider"
+    },
+    {
+      "status": "PASS",
+      "name": "Viewport"
+    },
+    {
+      "status": "PASS",
+      "name": "Accordion"
+    },
+    {
+      "status": "PASS",
+      "name": "Accordion nested controls"
+    },
+    {
+      "status": "PASS",
+      "name": "Notification"
+    },
+    {
+      "status": "PASS",
+      "name": "Island"
+    },
+    {
+      "status": "PASS",
+      "name": "Dialog cancel flow"
+    },
+    {
+      "status": "PASS",
+      "name": "Advanced dialog"
+    },
+    {
+      "status": "PASS",
+      "name": "Dialog close window flow"
+    },
+    {
+      "status": "PASS",
+      "failures": [],
+      "name": "SUMMARY"
+    },
+    {
+      "name": "Full V2 showcase",
+      "status": "PASS"
+    }
+  ],
+  "syntax_files": 89,
+  "build_deterministic": true
+}

@@ -171,10 +171,7 @@ math.clamp(WindUI.TransparencyValue, 0, 1)
 local Holder = WindUI.NotificationModule.Init(WindUI.NotificationGui)
 
 function WindUI:Notify(Config)
-	Config.Holder = Holder.Frame
-	Config.Window = WindUI.Window
-	--Config.WindUI = WindUI
-	return WindUI.NotificationModule.New(Config)
+	return require("./v2/Bridge").Notify(WindUI, Config)
 end
 
 function WindUI:SetNotificationLower(Val)
@@ -417,6 +414,7 @@ function WindUI:CreateWindow(Config)
 	end
 
 	local Window = CreateWindow(Config)
+	require("./v2/Bridge").AttachWindow(Window, WindUI, Config)
 
 	WindUI.Transparent = Config.Transparent
 	WindUI.Window = Window
