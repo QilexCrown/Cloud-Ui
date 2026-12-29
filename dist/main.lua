@@ -36073,14 +36073,14 @@ function TabModule.New(Config, UIScale)
 			titleColor, iconColor = self.SelectedTitleColor, self.SelectedIconColor
 		else titleColor, iconColor = self.TitleColor, self.IconColor end
 		apply(self.UIElements.Main.Frame.TextLabel, {
-			TextColor3 = color(titleColor, "TabTitle"),
-			TextTransparency = self.Locked and 0.7 or (titleColor ~= nil and 0 or
+			TextColor3 = color(titleColor, selected and "Text" or "TabTitle"),
+			TextTransparency = self.Locked and 0.7 or ((selected or titleColor ~= nil) and 0 or
 				transparency(selected and "TabTextTransparencyActive" or "TabTextTransparency", selected and 0 or 0.3)),
 		})
-		local fade = self.Locked and 0.7 or (iconColor ~= nil and 0 or
+		local fade = self.Locked and 0.7 or ((selected or iconColor ~= nil) and 0 or
 			transparency(selected and "TabIconTransparencyActive" or "TabIconTransparency", selected and 0.1 or 0.4))
 		for object, base in pairs(iconLayers) do
-			apply(object, {ImageColor3 = color(iconColor, "TabIcon"), ImageTransparency = base + (1 - base) * fade})
+			apply(object, {ImageColor3 = color(iconColor, selected and "Text" or "TabIcon"), ImageTransparency = base + (1 - base) * fade})
 		end
 	end
 	Tab:ApplyStyle(false, true)
@@ -39475,6 +39475,10 @@ end
 			Position = UDim2.new(0, 80, 0.5, -14),
 			BackgroundTransparency = 1,
 		})
+		-- Older Solar packs expose this glyph under sidebar-minimalistic-linear.
+		if not Creator.Icons.Icon2("solar:panel-left-linear") then
+			Creator.AddIcons("solar", {["panel-left-linear"] = "rbxassetid://94073872227575"})
+		end
 		local function button(icon, x, callback)
 			local control = New("TextButton", {
 				Name = icon, Parent = navigation, Text = "", AutoButtonColor = false,
@@ -39487,11 +39491,23 @@ end
 			image.AnchorPoint = Vector2.new(0.5, 0.5)
 			image.Position = UDim2.fromScale(0.5, 0.5)
 			image.Parent = control
+			local function tint(hovered)
+				local shade = hovered and Color3.new(1, 1, 1) or Color3.fromRGB(150, 150, 150)
+				for _, layer in image:GetDescendants() do
+					if layer:IsA("ImageLabel") or layer:IsA("ImageButton") then
+						layer.ImageColor3 = shade
+						layer.ImageTransparency = 0
+					end
+				end
+			end
+			tint(false)
+			Creator.AddSignal(control.MouseEnter, function() tint(true) end)
+			Creator.AddSignal(control.MouseLeave, function() tint(false) end)
 			Creator.AddSignal(control.MouseButton1Click, callback)
 			return control
 		end
 		local hidden = false
-		button("panel-left", 0, function()
+		button("solar:panel-left-linear", 0, function()
 			hidden = not hidden
 			sidebar.Visible = not hidden
 			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)

@@ -200,14 +200,14 @@ function TabModule.New(Config, UIScale)
 			titleColor, iconColor = self.SelectedTitleColor, self.SelectedIconColor
 		else titleColor, iconColor = self.TitleColor, self.IconColor end
 		apply(self.UIElements.Main.Frame.TextLabel, {
-			TextColor3 = color(titleColor, "TabTitle"),
-			TextTransparency = self.Locked and 0.7 or (titleColor ~= nil and 0 or
+			TextColor3 = color(titleColor, selected and "Text" or "TabTitle"),
+			TextTransparency = self.Locked and 0.7 or ((selected or titleColor ~= nil) and 0 or
 				transparency(selected and "TabTextTransparencyActive" or "TabTextTransparency", selected and 0 or 0.3)),
 		})
-		local fade = self.Locked and 0.7 or (iconColor ~= nil and 0 or
+		local fade = self.Locked and 0.7 or ((selected or iconColor ~= nil) and 0 or
 			transparency(selected and "TabIconTransparencyActive" or "TabIconTransparency", selected and 0.1 or 0.4))
 		for object, base in pairs(iconLayers) do
-			apply(object, {ImageColor3 = color(iconColor, "TabIcon"), ImageTransparency = base + (1 - base) * fade})
+			apply(object, {ImageColor3 = color(iconColor, selected and "Text" or "TabIcon"), ImageTransparency = base + (1 - base) * fade})
 		end
 	end
 	Tab:ApplyStyle(false, true)

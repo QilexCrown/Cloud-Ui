@@ -23,6 +23,8 @@ local ok, err = xpcall(function()
     end
     normal:Select(); task.wait(0.25)
     assert(normal.Selected and not colored.Selected and not background.Selected)
+    assert(iconColor(normal) == UI.Creator.GetThemeProperty('Text', UI.Creator.Theme), 'Selected default icon must use bright foreground')
+    assert(normal.UIElements.Main.Frame.TextLabel.TextTransparency == 0, 'Selected title must be fully visible')
     colored:Select(); task.wait(0.25)
     assert(iconColor(colored) == yellow, 'Named icon color while selected')
     assert(not normal.Selected and colored.ContainerFrame.Visible)
