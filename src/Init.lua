@@ -303,6 +303,10 @@ WindUI:SetTheme("Dark")
 WindUI:SetLanguage(Creator.Language)
 
 function WindUI:CreateWindow(Config)
+	Config = Config or {}
+	Config.Title = Config.Title or "Cloud UI"
+	Config.Author = Config.Author or "Qilex"
+	Config.Folder = Config.Folder or Config.Title
 	local CreateWindow = require("./components/window/Init")
 
 	if not RunService:IsStudio() and writefile then

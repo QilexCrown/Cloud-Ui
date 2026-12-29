@@ -39869,6 +39869,10 @@ aa:SetTheme"Dark"
 aa:SetLanguage(as.Language)
 
 function aa.CreateWindow(az,aA)
+aA=aA or{}
+aA.Title=aA.Title or"Cloud UI"
+aA.Author=aA.Author or"Qilex"
+aA.Folder=aA.Folder or aA.Title
 local aB=a.load'ak'
 
 if not am:IsStudio()and writefile then
