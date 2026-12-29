@@ -25359,6 +25359,11 @@ return v
 end
 
 function p.AddIcons(r,u)
+local pack=l.Icons[r]
+if type(pack)=="table" then
+pack.Icons=pack.Icons or{}
+pack.Spritesheets=pack.Spritesheets or{}
+end
 return l.AddIcons(r,u)
 end
 

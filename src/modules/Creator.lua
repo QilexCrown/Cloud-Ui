@@ -503,6 +503,12 @@ function Creator.Icon(Icon, formatdefault)
 end
 
 function Creator.AddIcons(packName, iconsData)
+	-- Legacy packs are flat maps; AddIcons expects spritesheet containers.
+	local pack = Icons.Icons[packName]
+	if type(pack) == "table" then
+		pack.Icons = pack.Icons or {}
+		pack.Spritesheets = pack.Spritesheets or {}
+	end
 	return Icons.AddIcons(packName, iconsData)
 end
 
