@@ -256,7 +256,7 @@ do
 	local AboutTab = Window:Tab({
 		Title = "About WindUI",
 		Desc = "Description Example",
-		Icon = "solar:info-square-linear",
+		Icon = "solar:info-square-bold-duotone",
 		IconColor = Grey,
 		IconShape = "Square",
 		Border = true,
@@ -336,7 +336,7 @@ local OtherSection = Window:Section({
 do
 	local OverviewTab = ElementsSection:Tab({
 		Title = "Overview",
-		Icon = "solar:home-2-linear",
+		Icon = "solar:home-2-bold-duotone",
 		IconColor = Grey,
 		IconShape = "Square",
 		Border = true,
@@ -454,7 +454,7 @@ end
 do
 	local ToggleTab = ElementsSection:Tab({
 		Title = "Toggle",
-		Icon = "solar:check-square-linear",
+		Icon = "solar:check-square-bold-duotone",
 		IconColor = Green,
 		IconShape = "Square",
 		Border = true,
@@ -513,7 +513,7 @@ end
 do
 	local ButtonTab = ElementsSection:Tab({
 		Title = "Button",
-		Icon = "solar:cursor-square-linear",
+		Icon = "solar:cursor-square-bold-duotone",
 		IconColor = Blue,
 		IconShape = "Square",
 		Border = true,
@@ -598,7 +598,7 @@ end
 do
 	local InputTab = ElementsSection:Tab({
 		Title = "Input",
-		Icon = "solar:password-minimalistic-input-linear",
+		Icon = "solar:password-minimalistic-input-bold-duotone",
 		IconColor = Purple,
 		IconShape = "Square",
 		Border = true,
@@ -660,7 +660,7 @@ end
 do
 	local SliderTab = ElementsSection:Tab({
 		Title = "Slider",
-		Icon = "solar:square-transfer-horizontal-linear",
+		Icon = "solar:square-transfer-horizontal-bold-duotone",
 		IconColor = Green,
 		IconShape = "Square",
 		Border = true,
@@ -782,7 +782,7 @@ end
 do
 	local DropdownTab = ElementsSection:Tab({
 		Title = "Dropdown",
-		Icon = "solar:hamburger-menu-linear",
+		Icon = "solar:hamburger-menu-bold-duotone",
 		IconColor = Yellow,
 		IconShape = "Square",
 		Border = true,
@@ -872,7 +872,7 @@ if not RunService:IsStudio() and writefile and printidentity() then
 	do -- config elements
 		local ConfigElementsTab = ConfigUsageSection:Tab({
 			Title = "Config Elements",
-			Icon = "solar:file-text-linear",
+			Icon = "solar:file-text-bold-duotone",
 			IconColor = Blue,
 			IconShape = nil,
 			Border = true,
@@ -1038,7 +1038,7 @@ if not RunService:IsStudio() and writefile and printidentity() then
 	do -- config panel
 		local ConfigTab = ConfigUsageSection:Tab({
 			Title = "Config Usage",
-			Icon = "solar:folder-with-files-linear",
+			Icon = "solar:folder-with-files-bold-duotone",
 			IconColor = Purple,
 			IconShape = nil,
 			Border = true,
@@ -1151,7 +1151,7 @@ do
 
 	local DiscordTab = OtherSection:Tab({
 		Title = "Discord",
-		Icon = "solar:chat-round-dots-linear",
+		Icon = "solar:chat-round-dots-bold-duotone",
 		Border = true,
 	})
 
@@ -1218,7 +1218,7 @@ end
 local Tabs = {
 	ExampleTab = Window:Tab({
 		Title = "Example Tab",
-		Icon = "solar:widget-2-linear",
+		Icon = "solar:widget-2-bold-duotone",
 	}),
 }
 

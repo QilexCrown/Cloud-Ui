@@ -52,7 +52,7 @@ return function(Config)
 
 		ToggleKey = Config.ToggleKey,
 		ElementsRadius = Config.ElementsRadius,
-		Radius = Config.Radius or 16,
+		Radius = Config.Radius or 22,
 		Transparent = Config.Transparent or false,
 		HideSearchBar = Config.HideSearchBar == true,
 		ScrollBarEnabled = Config.ScrollBarEnabled or false,
@@ -66,7 +66,7 @@ return function(Config)
 		DragFrameSize = 160,
 
 		Position = UDim2.new(0.5, 0, 0.5, 0),
-		UICorner = 16, -- Window.Radius (16)
+		UICorner = 22, -- Overridden by Window.Radius below
 		UIPadding = 14,
 		UIElements = {},
 		CanDropdown = true,
@@ -2273,7 +2273,7 @@ return function(Config)
 				and (topbar.Right.UIListLayout.AbsoluteContentSize.X / Config.WindUI.UIScale + 12) or 12
 			tags.AnchorPoint = Vector2.new(1, 0.5)
 			tags.Position = UDim2.new(1, -right, 0.5, 0)
-			tags.Size = UDim2.new(1, -194 - right, 1, 0)
+			tags.Size = UDim2.new(1, -164 - right, 1, 0)
 		end
 		Creator.AddSignal(topbar:GetPropertyChangedSignal("AbsoluteSize"), layoutTags)
 		Creator.AddSignal(topbar.Right.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"), layoutTags)
@@ -2283,14 +2283,14 @@ return function(Config)
 
 		local navigation = New("Frame", {
 			Name = "Navigation", Parent = topbar,
-			Size = UDim2.fromOffset(96, 28),
-			Position = UDim2.new(0, 90, 0.5, -14),
+			Size = UDim2.fromOffset(76, 28),
+			Position = UDim2.new(0, 80, 0.5, -14),
 			BackgroundTransparency = 1,
 		})
 		local function button(icon, x, callback)
 			local control = New("TextButton", {
 				Name = icon, Parent = navigation, Text = "", AutoButtonColor = false,
-				Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(x, 0),
+				Size = UDim2.fromOffset(24, 28), Position = UDim2.fromOffset(x, 0),
 				BackgroundTransparency = 1,
 			})
 			local image = Creator.Image(icon, icon, 0, Window.Folder, nil, true)
@@ -2303,7 +2303,7 @@ return function(Config)
 			return control
 		end
 		local hidden = false
-		button("panel-left", 0, function()
+		button("solar:sidebar-code-bold", 0, function()
 			hidden = not hidden
 			sidebar.Visible = not hidden
 			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)
@@ -2329,8 +2329,8 @@ return function(Config)
 			Window.TabModule:SelectTab(index)
 			navigating = false
 		end
-		button("solar:undo-left-round-linear", 32, function() navigate(-1) end)
-		button("solar:undo-right-round-linear", 64, function() navigate(1) end)
+		button("solar:undo-left-round-bold", 24, function() navigate(-1) end)
+		button("solar:undo-right-round-bold", 48, function() navigate(1) end)
 	end)(Window, Creator)
 
 	return Window
