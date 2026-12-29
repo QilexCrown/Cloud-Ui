@@ -104,6 +104,24 @@ check('Dialog cancel flow',function()
     }})
     task.wait(0.25)
     assert(dialog.Opened)
+    local root=W.UIElements.Main
+    local function checkCenter()
+        local modal
+        for _, child in W.V2Context.DarkeningFrame:GetChildren() do
+            if child:IsA('GuiObject') and child.Visible then modal=child;break end
+        end
+        assert(modal, 'Dialog must have a visible modal')
+        local center=root.AbsolutePosition+root.AbsoluteSize/2
+        assert((modal.AbsolutePosition+modal.AbsoluteSize/2-center).Magnitude<2, 'Dialog must be centered on the window')
+    end
+    checkCenter()
+    local position,size=root.Position,root.Size
+    root.Position=position+UDim2.fromOffset(80,-40)
+    task.wait(0.2);checkCenter()
+    root.Size=UDim2.fromOffset(720,520)
+    task.wait(0.2);checkCenter()
+    root.Position,root.Size=position,size
+    task.wait(0.2)
     dialog.Actions[1].OnClick(dialog)
     task.wait(0.25)
     assert(canceled and not dialog.Opened and not W.Destroyed)

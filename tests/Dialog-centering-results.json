@@ -1,0 +1,29 @@
+{
+  "verification": "Live Roblox client through Potassium",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Dialog center",
+      "delta": 0.5
+    },
+    {
+      "status": "PASS",
+      "name": "Dialog center after move",
+      "delta": 0.5
+    },
+    {
+      "status": "PASS",
+      "name": "Dialog center after resize",
+      "delta": 0.5
+    },
+    {
+      "status": "PASS",
+      "name": "Dialog center at 80% scale",
+      "delta": 0.5
+    },
+    {
+      "name": "User-enabled playground",
+      "status": "PASS"
+    }
+  ]
+}

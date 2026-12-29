@@ -9,6 +9,7 @@ local Window = CloudUI:CreateWindow({
     Title = "Cloud UI", Author = "Qilex", Folder = "CloudUIExample",
     Icon = "solar:folder-2-bold-duotone", Size = UDim2.fromOffset(680, 506), Radius = 22,
     Topbar = {Height = 44, ButtonsType = "Mac"},
+    User = {Enabled = true, Anonymous = false},
 })
 Window:Tag({Title = "v" .. CloudUI.Version, Icon = "github", Color = Color3.fromHex("#1c1c1c"), Border = true})
 local function notify(title, content)

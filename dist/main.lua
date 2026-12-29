@@ -59963,13 +59963,26 @@ function Bridge.Context(window, library)
         creator:New("UICorner", {CornerRadius = UDim.new(0, window.Radius)}),
         creator:New("UIShadow", {Name = "Shadow", BlurRadius = UDim.new(0, 48), ThemeTag = {Color = "Shadow"}}),
     })
+    -- Measure the portal's actual coordinate space, including GUI insets and UIScale.
+    local origin = creator:New("Frame", {
+        Name = "V2PortalCoordinates", Parent = v2.ScreenGui.Overlay,
+        Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(100, 100),
+        BackgroundTransparency = 1, Visible = false,
+    })
+    local lastPosition, lastSize, lastOrigin, lastScale
     local function alignOverlay()
-        local scale = creator.UIScale
-        overlay.Position = UDim2.fromOffset(root.AbsolutePosition.X / scale, root.AbsolutePosition.Y / scale)
-        overlay.Size = UDim2.fromOffset(root.AbsoluteSize.X / scale, root.AbsoluteSize.Y / scale)
+        if not root.Parent then return end
+        local position, size, parentOrigin = root.AbsolutePosition, root.AbsoluteSize, origin.AbsolutePosition
+        local scale = math.max(origin.AbsoluteSize.X / 100, 0.001)
+        if position == lastPosition and size == lastSize and parentOrigin == lastOrigin and scale == lastScale then return end
+        lastPosition, lastSize, lastOrigin, lastScale = position, size, parentOrigin, scale
+        overlay.Position = UDim2.fromOffset((position.X - parentOrigin.X) / scale, (position.Y - parentOrigin.Y) / scale)
+        overlay.Size = UDim2.fromOffset(size.X / scale, size.Y / scale)
     end
     creator:AddSignal(root:GetPropertyChangedSignal("AbsolutePosition"), alignOverlay)
     creator:AddSignal(root:GetPropertyChangedSignal("AbsoluteSize"), alignOverlay)
+    -- Reparenting into the fade canvas settles during layout, after property callbacks.
+    creator:AddSignal(creator.Services.RunService.RenderStepped, alignOverlay)
     alignOverlay()
     local context = {
         Radius = window.Radius, ElementRadius = window.Radius - 4, Padding = window.UIPadding,
