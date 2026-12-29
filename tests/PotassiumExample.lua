@@ -16,8 +16,8 @@ for _, child in holder:GetChildren() do
         assert(child.AbsolutePosition.X + child.AbsoluteSize.X <= topbar.AbsolutePosition.X + topbar.AbsoluteSize.X + 1, 'Tag outside window')
     end
 end
-assert(count == 3, 'Expected EN, version and Github tags')
-warn('[Cloud UI example] PASS identity, new elements, three right-aligned tags')
+assert(count == 1, 'Expected the original version tag')
+warn('[Cloud UI example] PASS identity, new elements, original right-aligned version tag')
 WindUI:Notify({Title='Example test passed',Content='Cloud UI, Qilex, new elements and right-aligned tags verified.',Duration=8})
 ]]
     local chunk, compileError = loadstring(source)

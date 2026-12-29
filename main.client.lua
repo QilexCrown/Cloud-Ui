@@ -109,15 +109,13 @@ local Window = WindUI:CreateWindow({
 
 -- */  Tags  /* --
 do
-	Window:Tag({Title = "EN", Color = Color3.fromHex("#ffffff"), Border = true})
 	Window:Tag({
 		Title = "v" .. WindUI.Version,
+		Icon = "github",
 		Color = Color3.fromHex("#1c1c1c"),
 		Border = true,
 	})
 end
-
-Window:Tag({Title = "Github", Icon = "github", Color = Color3.fromHex("#1c1c1c"), Border = true})
 
 -- */  Colors  /* --
 local Purple = Color3.fromHex("#7775F2")
