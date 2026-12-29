@@ -25,7 +25,7 @@ do
 			WindUI = require(cloneref(ReplicatedStorage:WaitForChild("WindUI"):WaitForChild("Init")))
 		else
 			WindUI =
-				loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
+				loadstring(game:HttpGet("https://raw.githubusercontent.com/QilexCrown/Cloud-Ui/main/dist/main.lua"))()
 		end
 	end
 end
@@ -71,9 +71,10 @@ end
 
 -- */  Window  /* --
 local Window = WindUI:CreateWindow({
-	Title = ".ftgs hub  |  WindUI Example",
+	Title = "Cloud UI",
+	Author = "Qilex",
 	--Author = "by .ftgs • Footagesus",
-	Folder = "ftgshub",
+	Folder = "CloudUIExample",
 	Icon = "solar:folder-2-bold-duotone",
 	--Theme = "Mellowsi",
 	--IconSize = 22*2,
@@ -83,7 +84,7 @@ local Window = WindUI:CreateWindow({
 	HideSearchBar = false,
 
 	OpenButton = {
-		Title = "Open .ftgs hub UI", -- can be changed
+		Title = "Open Cloud UI", -- can be changed
 		CornerRadius = UDim.new(1, 0), -- fully rounded
 		StrokeThickness = 3, -- removing outline
 		Enabled = true, -- enable or disable openbutton
@@ -108,13 +109,15 @@ local Window = WindUI:CreateWindow({
 
 -- */  Tags  /* --
 do
+	Window:Tag({Title = "EN", Color = Color3.fromHex("#ffffff"), Border = true})
 	Window:Tag({
 		Title = "v" .. WindUI.Version,
-		Icon = "github",
 		Color = Color3.fromHex("#1c1c1c"),
 		Border = true,
 	})
 end
+
+Window:Tag({Title = "Github", Icon = "github", Color = Color3.fromHex("#1c1c1c"), Border = true})
 
 -- */  Colors  /* --
 local Purple = Color3.fromHex("#7775F2")
