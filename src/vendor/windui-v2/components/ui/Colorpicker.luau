@@ -127,6 +127,8 @@ function ColorpickerModule:New(Properties)
 		end
 	end
 
+	function Colorpicker:Close(...) CloseColorpickerModal(...) end
+
 	--local CloseButton =
 	StretchButtonModule:New({
 		Icon = "lucide:x",

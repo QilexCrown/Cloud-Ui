@@ -93,6 +93,9 @@ function DropdownElement:New(Properties)
 
 		DropdownMenu = require(script.Parent.Parent.ui.Dropdown):New(Properties)
 
+		function Dropdown:Open() return DropdownMenu:Open() end
+		function Dropdown:Close() return DropdownMenu:Close() end
+
 		function Dropdown:Set(...)
 			return DropdownMenu:Set(...)
 		end

@@ -2354,7 +2354,7 @@ function ColorpickerElement:New(Properties)
 					end
 				end
 
-				require(script.Parent.Parent.ui.Colorpicker):New(Properties)
+				Colorpicker.Picker = require(script.Parent.Parent.ui.Colorpicker):New(Properties)
 			end,
 		})
 
@@ -2391,6 +2391,9 @@ function ColorpickerElement:New(Properties)
 		)
 
 		TransparencyThing.Parent = Button.HolderFrame
+
+		function Colorpicker:Open() Button.OnClick(Button); return self end
+		function Colorpicker:Close() if self.Picker then self.Picker:Close() end; return self end
 
 		function Colorpicker:Set(ColorAndTransparency, NewTransparency)
 			local Color = ColorAndTransparency
@@ -2579,6 +2582,9 @@ function DropdownElement:New(Properties)
 		end
 
 		DropdownMenu = require(script.Parent.Parent.ui.Dropdown):New(Properties)
+
+		function Dropdown:Open() return DropdownMenu:Open() end
+		function Dropdown:Close() return DropdownMenu:Close() end
 
 		function Dropdown:Set(...)
 			return DropdownMenu:Set(...)
@@ -5534,6 +5540,8 @@ function ColorpickerModule:New(Properties)
 			Properties.Config:SaveChanges(Properties)
 		end
 	end
+
+	function Colorpicker:Close(...) CloseColorpickerModal(...) end
 
 	--local CloseButton =
 	StretchButtonModule:New({

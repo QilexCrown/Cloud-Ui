@@ -1,6 +1,6 @@
 {
   "upstream_revision": "a595aa256f74dcf4b7106765e86eb35719ee7938",
-  "verification": "Live Roblox client through Potassium; local-only HTTP result receiver",
+  "verification": "Live Roblox client through Potassium; local-only result receiver",
   "checks": [
     {
       "status": "PASS",
@@ -28,7 +28,15 @@
     },
     {
       "status": "PASS",
+      "name": "Colorpicker focus and restore"
+    },
+    {
+      "status": "PASS",
       "name": "Dropdown"
+    },
+    {
+      "status": "PASS",
+      "name": "Dropdown focus and restore"
     },
     {
       "status": "PASS",
@@ -132,6 +140,22 @@
     },
     {
       "status": "PASS",
+      "name": "Rounded shadow and overlay"
+    },
+    {
+      "status": "PASS",
+      "name": "Island hold focus and restore"
+    },
+    {
+      "status": "PASS",
+      "name": "Minimize and restore fade"
+    },
+    {
+      "status": "PASS",
+      "name": "Overlapping dropdown and Island focus"
+    },
+    {
+      "status": "PASS",
       "name": "Dialog cancel flow"
     },
     {
@@ -148,10 +172,9 @@
       "name": "SUMMARY"
     },
     {
-      "name": "Full V2 showcase",
+      "name": "Redesigned playground showcase",
       "status": "PASS"
     }
   ],
-  "syntax_files": 89,
-  "build_deterministic": true
+  "visual_check": "Redesigned playground visible behind an open dropdown; new rounded shadow has no sliced-corner wedges."
 }

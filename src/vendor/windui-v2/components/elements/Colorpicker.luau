@@ -110,7 +110,7 @@ function ColorpickerElement:New(Properties)
 					end
 				end
 
-				require(script.Parent.Parent.ui.Colorpicker):New(Properties)
+				Colorpicker.Picker = require(script.Parent.Parent.ui.Colorpicker):New(Properties)
 			end,
 		})
 
@@ -147,6 +147,9 @@ function ColorpickerElement:New(Properties)
 		)
 
 		TransparencyThing.Parent = Button.HolderFrame
+
+		function Colorpicker:Open() Button.OnClick(Button); return self end
+		function Colorpicker:Close() if self.Picker then self.Picker:Close() end; return self end
 
 		function Colorpicker:Set(ColorAndTransparency, NewTransparency)
 			local Color = ColorAndTransparency

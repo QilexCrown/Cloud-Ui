@@ -38090,7 +38090,7 @@ function ColorpickerElement:New(Properties)
 					end
 				end
 
-				require(script.Parent.Parent.ui.Colorpicker):New(Properties)
+				Colorpicker.Picker = require(script.Parent.Parent.ui.Colorpicker):New(Properties)
 			end,
 		})
 
@@ -38127,6 +38127,9 @@ function ColorpickerElement:New(Properties)
 		)
 
 		TransparencyThing.Parent = Button.HolderFrame
+
+		function Colorpicker:Open() Button.OnClick(Button); return self end
+		function Colorpicker:Close() if self.Picker then self.Picker:Close() end; return self end
 
 		function Colorpicker:Set(ColorAndTransparency, NewTransparency)
 			local Color = ColorAndTransparency
@@ -38315,6 +38318,9 @@ function DropdownElement:New(Properties)
 		end
 
 		DropdownMenu = require(script.Parent.Parent.ui.Dropdown):New(Properties)
+
+		function Dropdown:Open() return DropdownMenu:Open() end
+		function Dropdown:Close() return DropdownMenu:Close() end
 
 		function Dropdown:Set(...)
 			return DropdownMenu:Set(...)
@@ -41270,6 +41276,8 @@ function ColorpickerModule:New(Properties)
 			Properties.Config:SaveChanges(Properties)
 		end
 	end
+
+	function Colorpicker:Close(...) CloseColorpickerModal(...) end
 
 	--local CloseButton =
 	StretchButtonModule:New({
@@ -59932,33 +59940,131 @@ function Bridge.Context(window, library)
     if window.V2Context then return window.V2Context end
     local v2 = Bridge.Get(library)
     local creator = v2.Creator
+    local root = window.UIElements.Main
+    local originalParent = root.Parent
+    local surface = Instance.new("CanvasGroup")
+    surface.Name = "V2WindowFade"
+    surface.Size = UDim2.fromScale(1, 1)
+    surface.BackgroundTransparency = 1
+    surface.Visible = false
+    surface.Parent = originalParent
     local overlay = creator:New("Frame", {
-        Name = "V2DialogOverlay", Parent = window.UIElements.Main.Main,
-        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-        BackgroundColor3 = Color3.new(0, 0, 0), Visible = false, Active = true, ZIndex = 10000,
+        Name = "V2DialogOverlay", Parent = v2.ScreenGui.Overlay,
+        BackgroundTransparency = 1, BackgroundColor3 = Color3.new(0, 0, 0),
+        Visible = false, Active = true, ZIndex = 10000,
+    }, {creator:New("UICorner", {CornerRadius = UDim.new(0, window.Radius)})})
+    -- A rounded native shadow replaces the legacy nine-slice texture.
+    -- Clipping that sliced texture creates visible wedges at its corners.
+    if root:FindFirstChild("Blur") then root.Blur.Image = "" end
+    local shadow = creator:New("Frame", {
+        Name = "V2WindowShadow", Parent = root, Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1, ZIndex = -1,
+    }, {
+        creator:New("UICorner", {CornerRadius = UDim.new(0, window.Radius)}),
+        creator:New("UIShadow", {Name = "Shadow", BlurRadius = UDim.new(0, 48), ThemeTag = {Color = "Shadow"}}),
     })
+    local function alignOverlay()
+        local scale = creator.UIScale
+        overlay.Position = UDim2.fromOffset(root.AbsolutePosition.X / scale, root.AbsolutePosition.Y / scale)
+        overlay.Size = UDim2.fromOffset(root.AbsoluteSize.X / scale, root.AbsoluteSize.Y / scale)
+    end
+    creator:AddSignal(root:GetPropertyChangedSignal("AbsolutePosition"), alignOverlay)
+    creator:AddSignal(root:GetPropertyChangedSignal("AbsoluteSize"), alignOverlay)
+    alignOverlay()
     local context = {
         Radius = window.Radius, ElementRadius = window.Radius - 4, Padding = window.UIPadding,
-        IsFlat = window.IsFlat or false, IsRefraction = window.IsRefraction or false, DarkeningFrame = overlay, ActiveDialogs = {},
+        IsFlat = window.IsFlat or false, IsRefraction = window.IsRefraction or false,
+        DarkeningFrame = overlay, ActiveDialogs = {}, FadeSurface = surface,
         AllElements = window.AllElements, AllElementsWithFlag = {}, Config = nil,
-        AccentColor = "Blue", AccentForegroundColor = "White", ShowingSomething = false,
+        AccentColor = "Blue", AccentForegroundColor = "White", ShowingSomething = false, IslandExpanded = false, FocusTransparency = 0.75, Minimized = false,
     }
+    function context:UpdateFade()
+        if self.Destroying or self.LifecycleTransition or not root.Parent then return end
+        local focused = self.ShowingSomething or self.IslandExpanded
+        local faded = focused or self.Minimized
+        overlay.Active = focused and not self.Minimized
+        if faded then
+            overlay.Visible = true
+            surface.Visible = true
+            root.Parent = surface
+        end
+        creator.TweenModule:Tween(surface, 0.18, {GroupTransparency = self.Minimized and 1 or (focused and self.FocusTransparency or 0)},
+            Enum.EasingStyle.Exponential, Enum.EasingDirection.Out):Play()
+        if not faded then
+            task.delay(0.19, function()
+                if not self.Destroying and not self.LifecycleTransition and not self.ShowingSomething and not self.IslandExpanded and not self.Minimized and root.Parent then
+                    root.Parent = originalParent
+                    surface.Visible = false
+                    overlay.Visible = false
+                end
+            end)
+        end
+    end
     function context:ShowSomething()
         self.ShowingSomething = true
-        overlay.Visible = true
-        creator.TweenModule:Tween(overlay, 0.18, {BackgroundTransparency = 0.45}):Play()
+        self:UpdateFade()
     end
     function context:HideSomething()
         self.ShowingSomething = false
-        creator.TweenModule:Tween(overlay, 0.18, {BackgroundTransparency = 1}):Play()
-        task.delay(0.19, function()
-            if not self.ShowingSomething and overlay.Parent then overlay.Visible = false end
+        self:UpdateFade()
+    end
+    local nativeOpen, nativeClose = window.Open, window.Close
+    local transition = 0
+    local function closeController()
+        return {Destroy = function()
+            if not window.Destroyed then return nativeClose(window):Destroy() end
+        end}
+    end
+    function window:Close()
+        if self.Destroyed then return closeController() end
+        if context.Minimized and not context.Destroying then return closeController() end
+        transition = transition + 1
+        local token = transition
+        self.Closed, self.CanDropdown = true, false
+        context.Minimized, context.LifecycleTransition = true, true
+        overlay.Visible, overlay.Active = false, false
+        surface.Visible = true
+        root.Parent = surface
+        creator.TweenModule:Tween(surface, 0.22, {GroupTransparency = 1},
+            Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+        task.wait(0.23)
+        if token ~= transition then return closeController() end
+        local result = nativeClose(self)
+        context.LifecycleTransition = false
+        return result
+    end
+    function window:Open()
+        if self.Destroyed or context.Destroying then return end
+        if not self.Closed and not context.Minimized and not context.LifecycleTransition then context:UpdateFade(); return self end
+        transition = transition + 1
+        local token = transition
+        context.Minimized, context.LifecycleTransition = false, true
+        self.Closed = false
+        surface.Visible = true
+        root.Parent = surface
+        surface.GroupTransparency = 1
+        local result = nativeOpen(self)
+        task.delay(0.06, function()
+            if token == transition and not context.Destroying then
+                local focused = context.ShowingSomething or context.IslandExpanded
+                creator.TweenModule:Tween(surface, 0.24, {GroupTransparency = focused and context.FocusTransparency or 0},
+                    Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+            end
         end)
+        task.delay(0.32, function()
+            if token == transition and not context.Destroying then
+                context.LifecycleTransition = false
+                context:UpdateFade()
+            end
+        end)
+        return result
     end
     window.V2Context = context
     DialogFactory(context, v2)
     local oldDestroy = window.Destroy
     function window:Destroy(...)
+        context.Destroying = true
+        if self.WindowActivity then self.WindowActivity:Hide(true) end
         for _, dialog in pairs(context.ActiveDialogs) do dialog:Close() end
         local result = oldDestroy(self, ...)
         task.delay(0.5, function()
@@ -60025,7 +60131,9 @@ function Bridge.AttachWindow(window, library, properties)
             properties.Actions = {}
             for _, button in ipairs(properties.Buttons) do
                 local action = table.clone(button)
-                action.AccentColor = action.AccentColor or (button.Variant == "Primary" and "Blue" or "Button")
+                local destructive = button.Title == "Close Window" or button.Destructive
+                action.AccentColor = action.AccentColor or (destructive and "Red" or (button.Variant == "Primary" and "Blue" or "Button"))
+                if destructive then action.TitleColor = action.TitleColor or "White" end
                 action.OnClick = function(dialog)
                     dialog:Close()
                     if button.Callback then button.Callback() end
@@ -60050,7 +60158,42 @@ function Bridge.AttachWindow(window, library, properties)
             return result
         end
     end
-    window.Island = v2.Island
+    local island = v2.Island
+    local refresh = island.RefreshActivities
+    function island:RefreshActivities(...)
+        local result = refresh(self, ...)
+        context.IslandExpanded = self.BigOpened == true
+        context:UpdateFade()
+        return result
+    end
+    local activity
+    local function collapseIsland()
+        if activity then activity:HideBig() end
+    end
+    function window:ToggleFromIsland()
+        collapseIsland()
+        if self.Closed or context.Minimized then self:Open() else self:Close() end
+    end
+    local actions = {
+        {Title = "Unload", AccentColor = "RedHalf2Transparent", TitleColor = "Red", OnClick = function()
+            collapseIsland()
+            window:Destroy()
+        end},
+        {Title = "Show", AccentColor = "Blue", TitleColor = "White", OnClick = function()
+            collapseIsland()
+            window:Open()
+        end},
+    }
+    activity = island:Activity({
+        ID = "CloudUIWindow", SmallLeftIcon = window.Icon or "lucide:cloud", SmallRightTitle = window.Title,
+        SmallIcon = window.Icon or "lucide:cloud", SmallTitle = window.Title, OpenBigOnHold = true,
+        BigSize = Vector2.new(360, 66),
+        BigLeft = {island.Templates:Title({Icon = window.Icon or "lucide:cloud", Title = window.Title, Content = window.Author})},
+        BigRight = {island.Templates:Buttons({Actions = actions})},
+        OnClick = function() window:ToggleFromIsland() end,
+    })
+    window.WindowActivity, window.IslandActions = activity, actions
+    window.Island = island
     return window
 end
 

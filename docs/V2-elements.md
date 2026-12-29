@@ -53,6 +53,23 @@ button uses this same v2 dialog, so Cancel leaves the window open and Close
 Window destroys it. `Window:AdvancedDialog` supports native element content;
 call `dialog:Open()` after adding controls.
 
+## Window focus, motion and Island
+
+Opening a dropdown, color picker, dialog or expanded Island sets the window
+surface to 75% transparency. The focused surface remains opaque in a separate
+rounded overlay, and the window restores when focus closes. The window stays
+visible through this effect. Minimize and restore use separate opacity fades;
+only minimize ends at fully hidden.
+
+Each window has a compact Island activity. Clicking it toggles the window;
+holding it opens Show and Unload actions. Close Window confirmation actions are
+red. The window shadow uses a native rounded `UIShadow` rather than a clipped
+nine-slice image.
+
+The example is a component playground with a live preview, navigation shortcuts,
+categorized interaction/layout/display samples, dedicated Image, Viewport and
+Code pages, Example2-style nested accordions, and a Motion page.
+
 The full showcase is `main.client.lua`; the previous example is retained in
 `examples/legacy.client.lua`. `examples/v2-showcase.lua` is the standalone copy.
 
