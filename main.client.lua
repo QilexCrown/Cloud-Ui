@@ -79,7 +79,7 @@ local Window = WindUI:CreateWindow({
 	--Theme = "Mellowsi",
 	--IconSize = 22*2,
 	NewElements = true,
-	--Size = UDim2.fromOffset(700,700),
+	Size = UDim2.fromOffset(680, 506),
 
 	HideSearchBar = false,
 
