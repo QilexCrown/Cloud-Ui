@@ -23,13 +23,14 @@ local ok, err = xpcall(function()
     T:Input({Title='Test input',Placeholder='Type here',Callback=function() end})
     task.wait(2)
     local header = W.UIElements.Main.Main.Topbar
-    local titleLabel = header.Left.Title.Title
-    local authorLabel = header.Left.Title.Author
+    local identity = W.UIElements.SidebarHeader.Title
+    local titleLabel = identity.Title
+    local authorLabel = identity.Author
     assert(titleLabel.Text == 'Cloud UI')
     assert(authorLabel.Text == 'Qilex')
     for _, label in ipairs({titleLabel, authorLabel}) do
-        assert(label.AbsolutePosition.Y >= header.AbsolutePosition.Y - 1, 'Header label above topbar')
-        assert(label.AbsolutePosition.Y + label.AbsoluteSize.Y <= header.AbsolutePosition.Y + header.AbsoluteSize.Y + 1, 'Header label below topbar')
+        assert(label.AbsolutePosition.Y >= W.UIElements.SidebarHeader.AbsolutePosition.Y - 1, 'Header label above topbar')
+        assert(label.AbsolutePosition.Y + label.AbsoluteSize.Y <= W.UIElements.SidebarHeader.AbsolutePosition.Y + W.UIElements.SidebarHeader.AbsoluteSize.Y + 1, 'Header label below topbar')
     end
     warn('[CloudUI defaults] PASS defaults, controls, progress clamping, header bounds')
     W:Destroy()
