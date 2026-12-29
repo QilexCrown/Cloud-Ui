@@ -39545,53 +39545,27 @@ end
 			Position = UDim2.new(0, 90, 0.5, -14),
 			BackgroundTransparency = 1,
 		})
-		local function button(icon, x, callback, direction)
+		local function button(icon, x, callback)
 			local control = New("TextButton", {
 				Name = icon, Parent = navigation, Text = "", AutoButtonColor = false,
 				Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(x, 0),
 				BackgroundTransparency = 1,
 			})
 			local image = Creator.Image(icon, icon, 0, Window.Folder, nil, true)
-			image.Name = "AnimatedIcon"
+			image.Name = "Icon"
 			image.Size = UDim2.fromOffset(18, 18)
 			image.AnchorPoint = Vector2.new(0.5, 0.5)
 			image.Position = UDim2.fromScale(0.5, 0.5)
 			image.Parent = control
-			local scale = New("UIScale", {Scale = 1, Parent = image})
-			local tweenService = game:GetService("TweenService")
-			local imageTween, scaleTween
-			local hovered, pulse = false, 0
-			local function animate(rotation, width, zoom, duration)
-				if imageTween then imageTween:Cancel() end
-				if scaleTween then scaleTween:Cancel() end
-				local info = TweenInfo.new(duration, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-				imageTween = tweenService:Create(image, info, {Rotation = rotation, Size = UDim2.fromOffset(width, 18)})
-				scaleTween = tweenService:Create(scale, info, {Scale = zoom})
-				imageTween:Play()
-				scaleTween:Play()
-			end
-			local function rest()
-				animate(hovered and direction * 8 or 0, 18, hovered and 1.1 or 1, 0.22)
-			end
-			Creator.AddSignal(control.MouseEnter, function() hovered = true; rest() end)
-			Creator.AddSignal(control.MouseLeave, function() hovered = false; rest() end)
-			Creator.AddSignal(control.MouseButton1Click, function()
-				pulse = pulse + 1
-				local current = pulse
-				animate(direction * 32, direction == 0 and 11 or 18, 0.92, 0.1)
-				task.delay(0.11, function()
-					if current == pulse and image.Parent then rest() end
-				end)
-				callback()
-			end)
+			Creator.AddSignal(control.MouseButton1Click, callback)
 			return control
 		end
 		local hidden = false
-		button("solar:panel-left-linear", 0, function()
+		button("panel-left", 0, function()
 			hidden = not hidden
 			sidebar.Visible = not hidden
 			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)
-		end, 0)
+		end)
 		local history, cursor, navigating = {}, 0, false
 		local originalSelect = Window.TabModule.SelectTab
 		function Window.TabModule:SelectTab(index)
@@ -39613,8 +39587,8 @@ end
 			Window.TabModule:SelectTab(index)
 			navigating = false
 		end
-		button("solar:undo-left-round-linear", 32, function() navigate(-1) end, -1)
-		button("solar:undo-right-round-linear", 64, function() navigate(1) end, 1)
+		button("solar:undo-left-round-linear", 32, function() navigate(-1) end)
+		button("solar:undo-right-round-linear", 64, function() navigate(1) end)
 	end)(aw, an)
 
 return aw
