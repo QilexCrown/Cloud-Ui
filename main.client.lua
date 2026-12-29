@@ -257,8 +257,6 @@ do
 		Title = "About WindUI",
 		Desc = "Description Example",
 		Icon = "solar:info-square-bold-duotone",
-		IconColor = Grey,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -337,8 +335,6 @@ do
 	local OverviewTab = ElementsSection:Tab({
 		Title = "Overview",
 		Icon = "solar:home-2-bold-duotone",
-		IconColor = Grey,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -455,8 +451,6 @@ do
 	local ToggleTab = ElementsSection:Tab({
 		Title = "Toggle",
 		Icon = "solar:check-square-bold-duotone",
-		IconColor = Green,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -514,8 +508,6 @@ do
 	local ButtonTab = ElementsSection:Tab({
 		Title = "Button",
 		Icon = "solar:cursor-square-bold-duotone",
-		IconColor = Blue,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -599,8 +591,6 @@ do
 	local InputTab = ElementsSection:Tab({
 		Title = "Input",
 		Icon = "solar:password-minimalistic-input-bold-duotone",
-		IconColor = Purple,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -661,8 +651,6 @@ do
 	local SliderTab = ElementsSection:Tab({
 		Title = "Slider",
 		Icon = "solar:square-transfer-horizontal-bold-duotone",
-		IconColor = Green,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -783,8 +771,6 @@ do
 	local DropdownTab = ElementsSection:Tab({
 		Title = "Dropdown",
 		Icon = "solar:hamburger-menu-bold-duotone",
-		IconColor = Yellow,
-		IconShape = "Square",
 		Border = true,
 	})
 
@@ -873,8 +859,6 @@ if not RunService:IsStudio() and writefile and printidentity() then
 		local ConfigElementsTab = ConfigUsageSection:Tab({
 			Title = "Config Elements",
 			Icon = "solar:file-text-bold-duotone",
-			IconColor = Blue,
-			IconShape = nil,
 			Border = true,
 		})
 
@@ -1039,8 +1023,6 @@ if not RunService:IsStudio() and writefile and printidentity() then
 		local ConfigTab = ConfigUsageSection:Tab({
 			Title = "Config Usage",
 			Icon = "solar:folder-with-files-bold-duotone",
-			IconColor = Purple,
-			IconShape = nil,
 			Border = true,
 		})
 
@@ -1366,3 +1348,18 @@ dropdownA = Tabs.ExampleTab:Dropdown({
 	Value = { "All" },
 	Callback = function(option) end,
 })
+
+-- WindUI v2 tab variants. All other example tabs use plain icons by default.
+local StyleSection = Window:Section({Title = "Tab styles"})
+local DefaultStyleTab = StyleSection:Tab({Icon = "lucide:house", Title = "General"})
+DefaultStyleTab:Paragraph({Title = "Default tab", Desc = "Plain icon with theme colors and no icon background."})
+local ColoredStyleTab = StyleSection:Tab({
+    Icon = "lucide:house", Title = "Colored icon",
+    IconColor = "Yellow", SelectedIconColor = "Yellow",
+})
+ColoredStyleTab:Paragraph({Title = "Colored icon", Desc = "Yellow icon in both normal and selected states."})
+local BackgroundStyleTab = StyleSection:Tab({
+    Icon = "lucide:house", Title = "Colored background", IconColor = "Yellow",
+    SelectedIconColor = "Black", SelectedTitleColor = "Black", SelectedAccentColor = "Yellow",
+})
+BackgroundStyleTab:Paragraph({Title = "Colored background", Desc = "Select this tab for a yellow background with black title and icon."})

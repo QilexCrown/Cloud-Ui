@@ -1,3 +1,30 @@
+--[[
+Adapted from Footagesus/WindUI-v2 src/components/ui/Tab.luau
+MIT License
+
+Copyright (c) 2026 .ftgs
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+]]
+-- Tab presentation and state colors adapted from Footagesus/WindUI-v2 (MIT).
+-- See THIRD_PARTY_NOTICES.md for copyright and license.
 local cloneref = (cloneref or clonereference or function(instance)
 	return instance
 end)
@@ -43,7 +70,12 @@ function TabModule.New(Config, UIScale)
 		Desc = Config.Desc,
 		Icon = Config.Icon,
 		IconColor = Config.IconColor,
-		IconShape = Config.IconShape,
+		TitleColor = Config.TitleColor,
+		AccentColor = Config.AccentColor,
+		SelectedIconColor = Config.SelectedIconColor,
+		SelectedTitleColor = Config.SelectedTitleColor,
+		SelectedAccentColor = Config.SelectedAccentColor,
+		IconSize = Config.IconSize or 16,
 		IconThemed = Config.IconThemed,
 		Locked = Config.Locked,
 		ShowTabTitle = Config.ShowTabTitle,
@@ -74,181 +106,114 @@ function TabModule.New(Config, UIScale)
 	-- 	Tab.TabTitleAlign = "Center"
 	-- end
 
-	if Tab.IconShape then
-		Tab.TabPaddingX = 2 + (Window.UIPadding / 4)
-		Tab.TabPaddingY = 2 + (Window.UIPadding / 4)
-		Tab.TitlePaddingY = 2 + (Window.UIPadding / 4)
-	end
 
 	TabModule.TabCount = TabModule.TabCount + 1
 
 	local TabIndex = TabModule.TabCount
 	Tab.Index = TabIndex
 
+	-- V2 plain-icon tab presentation, retaining Cloud UI content containers.
 	Tab.UIElements.Main = Creator.NewRoundFrame(Tab.UICorner, "Squircle", {
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, -7, 0, 0),
-		AutomaticSize = "Y",
-		Parent = Config.Parent,
-		ThemeTag = {
-			ImageColor3 = "TabBackground",
-		},
-		ImageTransparency = 1,
+		Name = "Tab", Size = UDim2.new(1, -7, 0, 36),
+		Parent = Config.Parent, ImageTransparency = 1,
 	}, {
-		Creator.NewRoundFrame(Tab.UICorner - 1, "Glass-1.4", {
-			Size = UDim2.new(1, 1, 1, 1),
-			ThemeTag = {
-				ImageColor3 = "TabBorder",
-			},
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
-			ImageTransparency = 1, -- .7
-			Name = "Outline",
-		}, {
-			-- New("UIGradient", {
-			--     Rotation = 80,
-			--     Color = ColorSequence.new({
-			--         ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 255, 255)),
-			--         ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-			--         ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 255, 255)),
-			--     }),
-			--     Transparency = NumberSequence.new({
-			--         NumberSequenceKeypoint.new(0.0, 0.1),
-			--         NumberSequenceKeypoint.new(0.5, 1),
-			--         NumberSequenceKeypoint.new(1.0, 0.1),
-			--     })
-			-- }),
+		Creator.NewRoundFrame(Tab.UICorner, "Squircle", {
+			Name = "Outline", Size = UDim2.fromScale(1, 1), ImageTransparency = 1,
+			ThemeTag = {ImageColor3 = "TabBorder"},
 		}),
 		Creator.NewRoundFrame(Tab.UICorner, "Squircle", {
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = "Y",
-			ThemeTag = {
-				ImageColor3 = "Text",
-			},
-			ImageTransparency = 1, -- .95
-			Name = "Frame",
+			Name = "Frame", Size = UDim2.fromScale(1, 1), ImageTransparency = 1,
+			ThemeTag = {ImageColor3 = "TabBackgroundHover"},
 		}, {
-			New("UIListLayout", {
-				SortOrder = "LayoutOrder",
-				Padding = UDim.new(0, 2 + (Window.UIPadding / 2)),
-				FillDirection = "Horizontal",
-				VerticalAlignment = "Center",
-			}),
+			New("UIListLayout", {FillDirection = "Horizontal", SortOrder = "LayoutOrder",
+				Padding = UDim.new(0, 10), VerticalAlignment = "Center"}),
+			New("UIPadding", {PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10)}),
 			New("TextLabel", {
-				Text = Tab.Title,
-				ThemeTag = {
-					TextColor3 = "TabTitle",
-				},
-				TextTransparency = not Tab.Locked and 0.4 or 0.7,
-				TextSize = 15,
-				Size = UDim2.new(1, 0, 0, 0),
+				Name = "TextLabel", Text = Tab.Title, TextSize = 15,
 				FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
-				TextWrapped = true,
-				RichText = true,
-				AutomaticSize = "Y",
-				LayoutOrder = 2,
-				TextXAlignment = "Left",
-				BackgroundTransparency = 1,
-			}, {
-				New("UIPadding", {
-					PaddingTop = UDim.new(0, Tab.TitlePaddingY),
-					--PaddingLeft = UDim.new(0,2+(Window.UIPadding/2)),
-					--PaddingRight = UDim.new(0,2+(Window.UIPadding/2)),
-					PaddingBottom = UDim.new(0, Tab.TitlePaddingY),
-				}),
-			}),
-			New("UIPadding", {
-				PaddingTop = UDim.new(0, Tab.TabPaddingY),
-				PaddingLeft = UDim.new(0, Tab.TabPaddingX),
-				PaddingRight = UDim.new(0, Tab.TabPaddingX),
-				PaddingBottom = UDim.new(0, Tab.TabPaddingY),
+				BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0),
+				TextXAlignment = "Left", TextTruncate = "AtEnd", LayoutOrder = 2,
 			}),
 		}),
 	}, true)
-
 	local TextOffset = 0
-	local Icon
 	local Icon2
-
 	if Tab.Icon then
-		Icon = Creator.Image(
-			Tab.Icon,
-			Tab.Icon .. ":" .. Tab.Title,
-			0,
-			Window.Folder,
-			Tab.__type,
-			Tab.IconColor and false or true,
-			Tab.IconThemed,
-			"TabIcon"
-		)
-		Icon.Size = UDim2.new(0, 16, 0, 16)
-		if Tab.IconColor then
-			Icon.ImageLabel.ImageColor3 = Tab.IconColor
-		end
-		if not Tab.IconShape then
-			Icon.Parent = Tab.UIElements.Main.Frame
-			Tab.UIElements.Icon = Icon
-			Icon.ImageLabel.ImageTransparency = not Tab.Locked and 0 or 0.7
-			TextOffset = -16 - 2 - (Window.UIPadding / 2)
-			Tab.UIElements.Main.Frame.TextLabel.Size = UDim2.new(1, TextOffset, 0, 0)
-		elseif Tab.IconColor then
-			local _IconBG = Creator.NewRoundFrame(
-				Tab.IconShape ~= "Circle" and (Tab.UICorner + 5 - (2 + (Window.UIPadding / 4))) or 9999,
-				"Squircle",
-				{
-					Size = UDim2.new(0, 26, 0, 26),
-					ImageColor3 = Tab.IconColor,
-					Parent = Tab.UIElements.Main.Frame,
-				},
-				{
-					Icon,
-					Creator.NewRoundFrame(
-						Tab.IconShape ~= "Circle" and (Tab.UICorner + 5 - (2 + (Window.UIPadding / 4))) or 9999,
-						"Glass-1.4",
-						{
-							Size = UDim2.new(1, 0, 1, 0),
-							ThemeTag = {
-								ImageColor3 = "White",
-							},
-							ImageTransparency = 0,
-							Name = "Outline",
-						},
-						{
-							-- New("UIGradient", {
-							--     Rotation = 45,
-							--     Color = ColorSequence.new({
-							--         ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 255, 255)),
-							--         ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-							--         ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 255, 255)),
-							--     }),
-							--     Transparency = NumberSequence.new({
-							--         NumberSequenceKeypoint.new(0.0, 0.1),
-							--         NumberSequenceKeypoint.new(0.5, 1),
-							--         NumberSequenceKeypoint.new(1.0, 0.1),
-							--     })
-							-- }),
-						}
-					),
-				}
-			)
-			Icon.AnchorPoint = Vector2.new(0.5, 0.5)
-			Icon.Position = UDim2.new(0.5, 0, 0.5, 0)
-			Icon.ImageLabel.ImageTransparency = 0
-			Icon.ImageLabel.ImageColor3 = Creator.GetTextColorForHSB(Tab.IconColor, 0.68)
-			TextOffset = -26 - 2 - (Window.UIPadding / 2)
-			Tab.UIElements.Main.Frame.TextLabel.Size = UDim2.new(1, TextOffset, 0, 0)
-		end
-
-		Icon2 =
-			Creator.Image(Tab.Icon, Tab.Icon .. ":" .. Tab.Title, 0, Window.Folder, Tab.__type, true, Tab.IconThemed)
-		Icon2.Size = UDim2.new(0, 16, 0, 16)
-		Icon2.ImageLabel.ImageTransparency = not Tab.Locked and 0 or 0.7
-		TextOffset = -30
-
-		--Icon2.Parent = Tab.UIElements.Main.Frame
-		--Tab.UIElements.Main.Frame.TextLabel.Size = UDim2.new(1,-30,0,0)
-		--Tab.UIElements.Icon = Icon
+		local Icon = Creator.Image(Tab.Icon, Tab.Icon .. ":" .. Tab.Title,
+			0, Window.Folder, Tab.__type, false, Tab.IconThemed)
+		Icon.Size = UDim2.fromOffset(Tab.IconSize, Tab.IconSize)
+		Icon.LayoutOrder = 1
+		Icon.Parent = Tab.UIElements.Main.Frame
+		Tab.UIElements.Icon = Icon
+		TextOffset = -Tab.IconSize - 10
+		Tab.UIElements.Main.Frame.TextLabel.Size = UDim2.new(1, TextOffset, 1, 0)
+		Icon2 = Creator.Image(Tab.Icon, Tab.Icon .. ":" .. Tab.Title,
+			0, Window.Folder, Tab.__type, true, Tab.IconThemed)
+		Icon2.Size = UDim2.fromOffset(Tab.IconSize, Tab.IconSize)
 	end
+
+	-- V2 named colors and selected/hidden state split, adapted to v1 themes.
+	local Palette = {
+		Yellow = Color3.fromHex("#FFCC00"), Black = Color3.fromHex("#000000"),
+		White = Color3.fromHex("#FFFFFF"), Red = Color3.fromHex("#FF383C"),
+		Orange = Color3.fromHex("#FF8D28"), Green = Color3.fromHex("#34C759"),
+		Blue = Color3.fromHex("#0088FF"), Purple = Color3.fromHex("#CB30E0"),
+		Pink = Color3.fromHex("#FF2D55"), Cyan = Color3.fromHex("#00C0E8"),
+	}
+	local function color(value, fallback)
+		if typeof(value) == "Color3" then return value end
+		if type(value) == "string" then
+			if value:sub(1, 1) == "#" then return Color3.fromHex(value) end
+			return Creator.GetThemeProperty(value, Creator.Theme) or Palette[value]
+				or Creator.GetThemeProperty(fallback, Creator.Theme)
+		end
+		return Creator.GetThemeProperty(fallback, Creator.Theme)
+	end
+	local function transparency(key, fallback)
+		return Creator.GetThemeProperty(key, Creator.Theme) or fallback
+	end
+	local iconLayers = {}
+	if Tab.UIElements.Icon then
+		for _, object in Tab.UIElements.Icon:GetDescendants() do
+			if object:IsA("ImageLabel") or object:IsA("ImageButton") then
+				iconLayers[object] = object.ImageTransparency
+			end
+		end
+	end
+	function Tab:ApplyStyle(selected, immediate)
+		self.Selected = selected
+		local duration = selected and 0.07 or 0.11
+		local function apply(object, properties)
+			if immediate then
+				for property, value in pairs(properties) do object[property] = value end
+			else Creator.Tween(object, duration, properties):Play() end
+		end
+		local accent
+		if selected then accent = self.SelectedAccentColor else accent = self.AccentColor end
+		apply(self.UIElements.Main, {
+			ImageColor3 = color(accent, selected and "TabBackgroundActive" or "TabBackground"),
+			ImageTransparency = accent ~= nil and 0 or (selected
+				and transparency("TabBackgroundActiveTransparency", 0.93) or 1),
+		})
+		local titleColor, iconColor
+		if selected then
+			titleColor, iconColor = self.SelectedTitleColor, self.SelectedIconColor
+		else titleColor, iconColor = self.TitleColor, self.IconColor end
+		apply(self.UIElements.Main.Frame.TextLabel, {
+			TextColor3 = color(titleColor, "TabTitle"),
+			TextTransparency = self.Locked and 0.7 or (titleColor ~= nil and 0 or
+				transparency(selected and "TabTextTransparencyActive" or "TabTextTransparency", selected and 0 or 0.3)),
+		})
+		local fade = self.Locked and 0.7 or (iconColor ~= nil and 0 or
+			transparency(selected and "TabIconTransparencyActive" or "TabIconTransparency", selected and 0.1 or 0.4))
+		for object, base in pairs(iconLayers) do
+			apply(object, {ImageColor3 = color(iconColor, "TabIcon"), ImageTransparency = base + (1 - base) * fade})
+		end
+	end
+	Tab:ApplyStyle(false, true)
+	Creator:OnThemeChange(function()
+		if Tab.UIElements.Main.Parent then Tab:ApplyStyle(Tab.Selected, true) end
+	end)
 
 	Tab.UIElements.ContainerFrame = New("ScrollingFrame", {
 		Size = UDim2.new(1, 0, 1, Tab.ShowTabTitle and -((Window.UIPadding * 2.4) + 12) or 0),
@@ -582,48 +547,12 @@ function TabModule:OnChange(func)
 end
 
 function TabModule:SelectTab(TabIndex)
-	if not TabModule.Tabs[TabIndex].Locked then
+	if TabModule.Tabs[TabIndex] and not TabModule.Tabs[TabIndex].Locked then
 		TabModule.SelectedTab = TabIndex
 
-		for _, TabObject in next, TabModule.Tabs do
-			if not TabObject.Locked then
-				Creator.SetThemeTag(TabObject.UIElements.Main, {
-					ImageTransparency = "TabBorderTransparency",
-				}, 0.15)
-				if TabObject.Border then
-					Creator.SetThemeTag(TabObject.UIElements.Main.Outline, {
-						ImageTransparency = "TabBorderTransparency",
-					}, 0.15)
-				end
-				Creator.SetThemeTag(TabObject.UIElements.Main.Frame.TextLabel, {
-					TextTransparency = "TabTextTransparency",
-				}, 0.15)
-				if TabObject.UIElements.Icon and not TabObject.IconColor then
-					Creator.SetThemeTag(TabObject.UIElements.Icon.ImageLabel, {
-						ImageTransparency = "TabIconTransparency",
-					}, 0.15)
-				end
-				TabObject.Selected = false
-			end
+		for index, tab in next, TabModule.Tabs do
+			tab:ApplyStyle(index == TabIndex)
 		end
-		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main, {
-			ImageColor3 = "TabBackgroundActive",
-			ImageTransparency = "TabBackgroundActiveTransparency",
-		}, 0.15)
-		if TabModule.Tabs[TabIndex].Border then
-			Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main.Outline, {
-				ImageTransparency = "TabBorderTransparencyActive",
-			}, 0.15)
-		end
-		Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Main.Frame.TextLabel, {
-			TextTransparency = "TabTextTransparencyActive",
-		}, 0.15)
-		if TabModule.Tabs[TabIndex].UIElements.Icon and not TabModule.Tabs[TabIndex].IconColor then
-			Creator.SetThemeTag(TabModule.Tabs[TabIndex].UIElements.Icon.ImageLabel, {
-				ImageTransparency = "TabIconTransparencyActive",
-			}, 0.15)
-		end
-		TabModule.Tabs[TabIndex].Selected = true
 
 		task.spawn(function()
 			for _, ContainerObject in next, TabModule.Containers do
