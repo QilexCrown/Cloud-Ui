@@ -41,7 +41,7 @@ return function(Config)
 		ShadowTransparency = Config.ShadowTransparency or 0.6,
 		User = Config.User or {},
 		Footer = Config.Footer or {},
-		Topbar = Config.Topbar or { Height = 52, ButtonsType = "Default" }, -- Default or Mac
+		Topbar = { Height = (Config.Topbar or {}).Height or 52, ButtonsType = (Config.Topbar or {}).ButtonsType or "Mac" }, -- Default or Mac
 
 		Size = Config.Size,
 
@@ -117,10 +117,6 @@ return function(Config)
 		WindowSize.Y.Scale,
 		math.clamp(WindowSize.Y.Offset, Window.MinSize.Y, Window.MaxSize.Y)
 	)
-
-	if Window.Topbar == {} then
-		Window.Topbar = { Height = 52, ButtonsType = "Default" }
-	end
 
 	if not RunService:IsStudio() and Window.Folder and writefile then
 		if not isfolder("WindUI/" .. Window.Folder) then
