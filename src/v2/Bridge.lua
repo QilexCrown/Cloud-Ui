@@ -1,6 +1,7 @@
 -- Cloud UI adapter for the pinned, MIT-licensed WindUI v2 controls.
 local Runtime = require("./Runtime")
 local DialogFactory = require("./Dialog")
+local Sidebar = require("./Sidebar")
 local Bridge = {}
 local sessions = setmetatable({}, {__mode = "k"})
 local names = {"Button", "Checkbox", "Code", "Colorpicker", "Dropdown", "Group", "HStack", "VStack",
@@ -60,6 +61,7 @@ function Bridge.Context(window, library)
     local v2 = Bridge.Get(library)
     local creator = v2.Creator
     local root = window.UIElements.Main
+    root.Visible = false
     local originalParent = root.Parent
     local surface = Instance.new("CanvasGroup")
     surface.Name = "V2WindowFade"
@@ -140,16 +142,68 @@ function Bridge.Context(window, library)
         self.ShowingSomething = false
         self:UpdateFade()
     end
-    local nativeOpen, nativeClose = window.Open, window.Close
+    local nativeClose = window.Close
     local transition = 0
+    local scaleObject = library.UIScaleObj
+    local blur = creator:New("UIBlur", {Name = "WindowMotionBlur", Parent = root,
+        Strength = "Medium", Transparency = 1})
+    context.MotionBlur = blur
+    local drop = creator:New("Frame", {Name = "WindowWaterDrop", Parent = originalParent, ZIndex = 100,
+        BackgroundTransparency = 0, BackgroundColor3 = root.Background.ImageColor3,
+        AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(30, 30), Visible = false}, {
+        creator:New("UICorner", {Name = "Corner", CornerRadius = UDim.new(0, 15)}),
+        creator:New("UIScale", {Scale = library.UIScale or 1}),
+        creator:New("UIShadow", {BlurRadius = UDim.new(0, 36), ThemeTag = {Color = "Shadow"}}),
+    })
+    context.WindowDrop, context.RestorePosition = drop, root.Position
+    local pendingCards = {}
+    local function restoreCards()
+        for _, card in ipairs(pendingCards) do
+            for _, item in ipairs(card) do
+                if item.object.Parent then creator.TweenModule:Tween(item.object, 0, item.properties):Play() end
+            end
+        end
+        table.clear(pendingCards)
+    end
+    local function prepareCards()
+        restoreCards()
+        local tab = window.TabModule and window.TabModule.Tabs[window.TabModule.SelectedTab]
+        if not tab then return {} end
+        local cards = {}
+        for _, element in ipairs(tab.Elements or {}) do
+            if element.__type ~= "Label" and element.__type ~= "Space" and element.__type ~= "Divider" then
+                local object = element.Holder or element.HolderFrame or element.ElementFrame or element.ImageFrame
+                if typeof(object) == "table" then object = object._Instance end
+                if typeof(object) == "Instance" and object:IsA("GuiObject") then
+                    local card = {}
+                    local objects = object:GetDescendants()
+                    table.insert(objects, 1, object)
+                    for _, child in ipairs(objects) do
+                        local props = {}
+                        if child:IsA("GuiObject") then props.BackgroundTransparency = child.BackgroundTransparency end
+                        if child:IsA("ImageLabel") or child:IsA("ImageButton") then props.ImageTransparency = child.ImageTransparency end
+                        if child:IsA("TextLabel") or child:IsA("TextButton") or child:IsA("TextBox") then props.TextTransparency = child.TextTransparency end
+                        if child:IsA("UIStroke") or child:IsA("UIShadow") then props.Transparency = child.Transparency end
+                        if next(props) then
+                            table.insert(card, {object = child, properties = props})
+                            for property in pairs(props) do child[property] = 1 end
+                        end
+                    end
+                    table.insert(cards, card)
+                end
+            end
+        end
+        pendingCards = cards
+        return cards
+    end
     local function closeController()
         return {Destroy = function()
             if not window.Destroyed then return nativeClose(window):Destroy() end
         end}
     end
     function window:Close()
-        if self.Destroyed then return closeController() end
-        if context.Minimized and not context.Destroying then return closeController() end
+        if self.Destroyed or context.Minimized then return closeController() end
+        if not context.LifecycleTransition then context.RestorePosition = root.Position end
         transition = transition + 1
         local token = transition
         self.Closed, self.CanDropdown = true, false
@@ -157,39 +211,95 @@ function Bridge.Context(window, library)
         overlay.Visible, overlay.Active = false, false
         surface.Visible = true
         root.Parent = surface
-        creator.TweenModule:Tween(surface, 0.22, {GroupTransparency = 1},
+        if v2.Island.BigCurrentActivity then v2.Island.BigCurrentActivity:HideBig() end
+        for _, dialog in pairs(context.ActiveDialogs) do dialog:Close() end
+        creator.TweenModule:Tween(surface, 0.16, {GroupTransparency = 1},
             Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
-        task.wait(0.23)
-        if token ~= transition then return closeController() end
-        local result = nativeClose(self)
-        context.LifecycleTransition = false
-        return result
+        task.wait(0.17)
+        if token == transition then
+            root.Visible, drop.Visible = false, false
+            restoreCards()
+            context.WindowPhase = "hidden"
+            context.LifecycleTransition = false
+            library:ToggleAcrylic(false)
+            if self.OnCloseCallback and not context.Destroying then task.spawn(library.Creator.SafeCallback, self.OnCloseCallback) end
+        end
+        return closeController()
     end
     function window:Open()
         if self.Destroyed or context.Destroying then return end
-        if not self.Closed and not context.Minimized and not context.LifecycleTransition then context:UpdateFade(); return self end
+        if not self.Closed and not context.Minimized and context.MotionReady then context:UpdateFade(); return self end
         transition = transition + 1
         local token = transition
+        restoreCards()
+        context.MotionReady = true
         context.Minimized, context.LifecycleTransition = false, true
-        self.Closed = false
-        surface.Visible = true
+        context.WindowPhase, context.RevealedCards = "drop", 0
+        self.Closed, self.CanDropdown, self.CanResize = false, false, false
+        surface.Visible, root.Visible, root.Main.Visible = true, false, false
         root.Parent = surface
-        surface.GroupTransparency = 1
-        local result = nativeOpen(self)
-        task.delay(0.06, function()
-            if token == transition and not context.Destroying then
-                local focused = context.ShowingSomething or context.IslandExpanded
-                creator.TweenModule:Tween(surface, 0.24, {GroupTransparency = focused and context.FocusTransparency or 0},
-                    Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+        root.Position = context.RestorePosition
+        creator.TweenModule:Tween(root, 0, {Size = self.Size}):Play()
+        root.Background.ImageTransparency = self.Transparent and library.TransparencyValue or 0
+        for _, child in root.Background:GetChildren() do
+            if child:IsA("GuiObject") and child.Position.Y.Scale == 1 and child.Size.Y.Offset == 4 then
+                child.Size = UDim2.fromOffset(self.DragFrameSize or 160, 4)
+            elseif child:IsA("Frame") and child.Position.X.Scale == 1 and child.Position.Y.Scale == 1 and child:FindFirstChild("ImageLabel") then
+                child.ImageLabel.ImageTransparency = self.Resizable and 0.8 or 1
             end
+        end
+        creator.TweenModule:Tween(surface, 0, {GroupTransparency = 0}):Play()
+        local baseScale = library.UIScale or 1
+        if scaleObject then scaleObject.Scale = baseScale end
+        drop.UIScale.Scale = baseScale
+        drop.BackgroundColor3 = root.Background.ImageColor3
+        local compact = v2.Island.CompactFrame
+        local startPosition = compact and (compact.AbsolutePosition + compact.AbsoluteSize / 2 - surface.AbsolutePosition)
+            or Vector2.new(surface.AbsoluteSize.X / 2, 40)
+        startPosition = Vector2.new(math.clamp(startPosition.X, 20 - surface.AbsolutePosition.X, math.max(20 - surface.AbsolutePosition.X, surface.AbsoluteSize.X - 20)), math.max(32 - surface.AbsolutePosition.Y, startPosition.Y))
+        drop.Position, drop.Size = UDim2.fromOffset(startPosition.X, startPosition.Y), UDim2.fromOffset(30, 30)
+        drop.Corner.CornerRadius, drop.Visible = UDim.new(0, 15), true
+        creator.TweenModule:Tween(drop, 0.18, {Position = UDim2.fromOffset(startPosition.X, startPosition.Y + 54)},
+            Enum.EasingStyle.Quad, Enum.EasingDirection.In):Play()
+        if self.OpenButtonMain and self.IsOpenButtonEnabled then self.OpenButtonMain:Visible(false) end
+        library:ToggleAcrylic(true)
+        if self.OnOpenCallback then task.spawn(library.Creator.SafeCallback, self.OnOpenCallback) end
+        task.delay(0.18, function()
+            if token ~= transition or context.Destroying then return end
+            context.WindowPhase = "expand"
+            creator.TweenModule:Tween(drop, 0.28, {Size = self.Size, Position = context.RestorePosition},
+                Enum.EasingStyle.Quart, Enum.EasingDirection.Out):Play()
+            creator.TweenModule:Tween(drop.Corner, 0.28, {CornerRadius = UDim.new(0, self.Radius)}):Play()
         end)
-        task.delay(0.32, function()
-            if token == transition and not context.Destroying then
-                context.LifecycleTransition = false
-                context:UpdateFade()
+        task.delay(0.47, function()
+            if token ~= transition or context.Destroying then return end
+            context.WindowPhase = "cards"
+            local cards = prepareCards()
+            context.RevealCardCount, context.CardRevealTimes = #cards, {}
+            root.Visible, root.Main.Visible, drop.Visible = true, true, false
+            self.CanDropdown, self.CanResize = true, self.Resizable
+            blur.Transparency = 0.15
+            creator.TweenModule:Tween(blur, 0.15, {Transparency = 1}):Play()
+            context.LifecycleTransition = false
+            context:UpdateFade()
+            for index, card in ipairs(cards) do
+                task.delay((index - 1) * 0.05, function()
+                    if token ~= transition or context.Destroying then return end
+                    context.RevealedCards = index
+                    context.CardRevealTimes[index] = os.clock()
+                    for _, item in ipairs(card) do
+                        if item.object.Parent then creator.TweenModule:Tween(item.object, 0.16, item.properties):Play() end
+                    end
+                end)
             end
+            task.delay(#cards * 0.05 + 0.18, function()
+                if token == transition and not context.Destroying then
+                    context.WindowPhase = "shown"
+                    table.clear(pendingCards)
+                end
+            end)
         end)
-        return result
+        return self
     end
     window.V2Context = context
     DialogFactory(context, v2)
@@ -326,6 +436,11 @@ function Bridge.AttachWindow(window, library, properties)
     })
     window.WindowActivity, window.IslandActions = activity, actions
     window.Island = island
+    Sidebar.Attach(window, library)
+    -- The initial v1 constructor has a deferred open; supersede its size tween.
+    task.delay(0.08, function()
+        if not window.Destroyed and not context.Destroying then window:Open() end
+    end)
     return window
 end
 

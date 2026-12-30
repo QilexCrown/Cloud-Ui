@@ -58,8 +58,9 @@ call `dialog:Open()` after adding controls.
 Opening a dropdown, color picker, dialog or expanded Island sets the window
 surface to 75% transparency. The focused surface remains opaque in a separate
 rounded overlay, and the window restores when focus closes. The window stays
-visible through this effect. Minimize and restore use separate opacity fades;
-only minimize ends at fully hidden.
+visible through this effect. Minimize fades out. Restore drops a visible circle below the Island, expands
+it into the window, and reveals cards at 0.05-second intervals. The original
+Island hold menu remains unchanged.
 
 Each window has a compact Island activity. Clicking it toggles the window;
 holding it opens Show and Unload actions. Close Window confirmation actions are
@@ -68,7 +69,9 @@ nine-slice image.
 
 The example is a component playground with a live preview, navigation shortcuts,
 categorized interaction/layout/display samples, dedicated Image, Viewport and
-Code pages, Example2-style nested accordions, and a Motion page.
+Code pages, nested accordions, and a Motion page. Sidebar collapse animates
+to an icon rail and hides the profile; expansion restores the profile in the
+sidebar footer. The toolbar uses the normal-weight Solar sidebar icon.
 
 The full showcase is `main.client.lua`; the previous example is retained in
 `examples/legacy.client.lua`. `examples/v2-showcase.lua` is the standalone copy.

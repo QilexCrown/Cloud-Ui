@@ -1,10 +1,9 @@
--- Complete Cloud UI showcase. Accordion layout adapted from WindUI v2 Example2 (MIT).
+-- Complete Cloud UI showcase. Third-party credits: THIRD_PARTY_NOTICES.md.
 local CloudUI
 local ok, result = pcall(function() return require("../src/Init") end)
 if ok then CloudUI = result else
     CloudUI = assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/QilexCrown/Cloud-Ui/main/dist/main.lua")))()
 end
-local WindUI = CloudUI
 local Window = CloudUI:CreateWindow({
     Title = "Cloud UI", Author = "Qilex", Folder = "CloudUIExample",
     Icon = "solar:folder-2-bold-duotone", Size = UDim2.fromOffset(680, 506), Radius = 22,
@@ -72,8 +71,8 @@ for _, category in ipairs({
 end
 
 -- Example2 accordion composition: simple panels and an expandable row of controls.
-Tabs.Accordion:Accordion({Title = "What is WindUI?"}):Paragraph({Title = "WindUI v2", Content = "The native controls and effects used by this showcase."})
-Tabs.Accordion:Accordion({Title = "Who created this library?"}):Paragraph({Title = "Credits", Content = "WindUI v2 by Footagesus. Cloud UI by Qilex."})
+Tabs.Accordion:Accordion({Title = "What is Cloud UI?"}):Paragraph({Title = "Cloud UI", Content = "The native controls and effects used by this showcase."})
+Tabs.Accordion:Accordion({Title = "Who created this library?"}):Paragraph({Title = "Credits", Content = "Cloud UI by Qilex."})
 local AccordionElements = Tabs.Accordion:Accordion({Title = "Show some elements"})
 local AccordionRow = AccordionElements:HStack()
 AccordionRow:Switch({Title = "Toggle", EnabledAccentColor = "Yellow"})
@@ -178,8 +177,9 @@ local Effects = Window:Section({Title = "WINDOW", Opened = true})
 local Motion = Effects:Tab({Title = "Motion", Icon = "solar:square-transfer-horizontal-bold-duotone"})
 Tabs.Motion = Motion
 Motion:Label({Text = "Window motion", TextSize = 24, Weight = "SemiBold", IsPadding = true})
-Motion:Paragraph({Title = "Minimize and restore", Content = "The complete window fades out smoothly. Click the Island to bring it back."})
+Motion:Paragraph({Title = "Minimize and restore", Content = "A small drop falls from the Island and grows into the window. Cards appear one by one. Hide is a simple fade-out."})
 Motion:Button({Title = "Minimize window", Icon = "lucide:minus", OnClick = function() Window:Close() end})
+Motion:Button({Title = "Toggle sidebar icon rail", Icon = "solar:panel-left-linear", OnClick = function() Window:ToggleSidebar() end})
 Motion:Paragraph({Title = "Keep context in view", Content = "Dropdowns, color pickers and expanded Island make the window translucent while the focused surface stays clear."})
 Motion:Button({Title = "Preview Island focus", OnClick = function() Window.WindowActivity:ShowAsBig() end})
 local Notifications = Effects:Tab({Title = "Notification", Icon = "solar:info-square-bold-duotone"})

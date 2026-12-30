@@ -1056,6 +1056,7 @@ function IslandModule:New(Properties)
 		return Activity
 	end
 
+	Island.HolderFrame, Island.CompactFrame = Holder, Frame
 	return Island
 end
 

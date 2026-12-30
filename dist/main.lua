@@ -37003,6 +37003,7 @@ function IslandModule:New(Properties)
 		return Activity
 	end
 
+	Island.HolderFrame, Island.CompactFrame = Holder, Frame
 	return Island
 end
 
@@ -59882,6 +59883,7 @@ function a.cloudv2bridge()
 -- Cloud UI adapter for the pinned, MIT-licensed WindUI v2 controls.
 local Runtime = a.load'cloudv2runtime'
 local DialogFactory = a.load'cloudv2dialog'
+local Sidebar = a.load'cloudv2sidebar'
 local Bridge = {}
 local sessions = setmetatable({}, {__mode = "k"})
 local names = {"Button", "Checkbox", "Code", "Colorpicker", "Dropdown", "Group", "HStack", "VStack",
@@ -59941,6 +59943,7 @@ function Bridge.Context(window, library)
     local v2 = Bridge.Get(library)
     local creator = v2.Creator
     local root = window.UIElements.Main
+    root.Visible = false
     local originalParent = root.Parent
     local surface = Instance.new("CanvasGroup")
     surface.Name = "V2WindowFade"
@@ -60021,16 +60024,68 @@ function Bridge.Context(window, library)
         self.ShowingSomething = false
         self:UpdateFade()
     end
-    local nativeOpen, nativeClose = window.Open, window.Close
+    local nativeClose = window.Close
     local transition = 0
+    local scaleObject = library.UIScaleObj
+    local blur = creator:New("UIBlur", {Name = "WindowMotionBlur", Parent = root,
+        Strength = "Medium", Transparency = 1})
+    context.MotionBlur = blur
+    local drop = creator:New("Frame", {Name = "WindowWaterDrop", Parent = originalParent, ZIndex = 100,
+        BackgroundTransparency = 0, BackgroundColor3 = root.Background.ImageColor3,
+        AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(30, 30), Visible = false}, {
+        creator:New("UICorner", {Name = "Corner", CornerRadius = UDim.new(0, 15)}),
+        creator:New("UIScale", {Scale = library.UIScale or 1}),
+        creator:New("UIShadow", {BlurRadius = UDim.new(0, 36), ThemeTag = {Color = "Shadow"}}),
+    })
+    context.WindowDrop, context.RestorePosition = drop, root.Position
+    local pendingCards = {}
+    local function restoreCards()
+        for _, card in ipairs(pendingCards) do
+            for _, item in ipairs(card) do
+                if item.object.Parent then creator.TweenModule:Tween(item.object, 0, item.properties):Play() end
+            end
+        end
+        table.clear(pendingCards)
+    end
+    local function prepareCards()
+        restoreCards()
+        local tab = window.TabModule and window.TabModule.Tabs[window.TabModule.SelectedTab]
+        if not tab then return {} end
+        local cards = {}
+        for _, element in ipairs(tab.Elements or {}) do
+            if element.__type ~= "Label" and element.__type ~= "Space" and element.__type ~= "Divider" then
+                local object = element.Holder or element.HolderFrame or element.ElementFrame or element.ImageFrame
+                if typeof(object) == "table" then object = object._Instance end
+                if typeof(object) == "Instance" and object:IsA("GuiObject") then
+                    local card = {}
+                    local objects = object:GetDescendants()
+                    table.insert(objects, 1, object)
+                    for _, child in ipairs(objects) do
+                        local props = {}
+                        if child:IsA("GuiObject") then props.BackgroundTransparency = child.BackgroundTransparency end
+                        if child:IsA("ImageLabel") or child:IsA("ImageButton") then props.ImageTransparency = child.ImageTransparency end
+                        if child:IsA("TextLabel") or child:IsA("TextButton") or child:IsA("TextBox") then props.TextTransparency = child.TextTransparency end
+                        if child:IsA("UIStroke") or child:IsA("UIShadow") then props.Transparency = child.Transparency end
+                        if next(props) then
+                            table.insert(card, {object = child, properties = props})
+                            for property in pairs(props) do child[property] = 1 end
+                        end
+                    end
+                    table.insert(cards, card)
+                end
+            end
+        end
+        pendingCards = cards
+        return cards
+    end
     local function closeController()
         return {Destroy = function()
             if not window.Destroyed then return nativeClose(window):Destroy() end
         end}
     end
     function window:Close()
-        if self.Destroyed then return closeController() end
-        if context.Minimized and not context.Destroying then return closeController() end
+        if self.Destroyed or context.Minimized then return closeController() end
+        if not context.LifecycleTransition then context.RestorePosition = root.Position end
         transition = transition + 1
         local token = transition
         self.Closed, self.CanDropdown = true, false
@@ -60038,39 +60093,95 @@ function Bridge.Context(window, library)
         overlay.Visible, overlay.Active = false, false
         surface.Visible = true
         root.Parent = surface
-        creator.TweenModule:Tween(surface, 0.22, {GroupTransparency = 1},
+        if v2.Island.BigCurrentActivity then v2.Island.BigCurrentActivity:HideBig() end
+        for _, dialog in pairs(context.ActiveDialogs) do dialog:Close() end
+        creator.TweenModule:Tween(surface, 0.16, {GroupTransparency = 1},
             Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
-        task.wait(0.23)
-        if token ~= transition then return closeController() end
-        local result = nativeClose(self)
-        context.LifecycleTransition = false
-        return result
+        task.wait(0.17)
+        if token == transition then
+            root.Visible, drop.Visible = false, false
+            restoreCards()
+            context.WindowPhase = "hidden"
+            context.LifecycleTransition = false
+            library:ToggleAcrylic(false)
+            if self.OnCloseCallback and not context.Destroying then task.spawn(library.Creator.SafeCallback, self.OnCloseCallback) end
+        end
+        return closeController()
     end
     function window:Open()
         if self.Destroyed or context.Destroying then return end
-        if not self.Closed and not context.Minimized and not context.LifecycleTransition then context:UpdateFade(); return self end
+        if not self.Closed and not context.Minimized and context.MotionReady then context:UpdateFade(); return self end
         transition = transition + 1
         local token = transition
+        restoreCards()
+        context.MotionReady = true
         context.Minimized, context.LifecycleTransition = false, true
-        self.Closed = false
-        surface.Visible = true
+        context.WindowPhase, context.RevealedCards = "drop", 0
+        self.Closed, self.CanDropdown, self.CanResize = false, false, false
+        surface.Visible, root.Visible, root.Main.Visible = true, false, false
         root.Parent = surface
-        surface.GroupTransparency = 1
-        local result = nativeOpen(self)
-        task.delay(0.06, function()
-            if token == transition and not context.Destroying then
-                local focused = context.ShowingSomething or context.IslandExpanded
-                creator.TweenModule:Tween(surface, 0.24, {GroupTransparency = focused and context.FocusTransparency or 0},
-                    Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+        root.Position = context.RestorePosition
+        creator.TweenModule:Tween(root, 0, {Size = self.Size}):Play()
+        root.Background.ImageTransparency = self.Transparent and library.TransparencyValue or 0
+        for _, child in root.Background:GetChildren() do
+            if child:IsA("GuiObject") and child.Position.Y.Scale == 1 and child.Size.Y.Offset == 4 then
+                child.Size = UDim2.fromOffset(self.DragFrameSize or 160, 4)
+            elseif child:IsA("Frame") and child.Position.X.Scale == 1 and child.Position.Y.Scale == 1 and child:FindFirstChild("ImageLabel") then
+                child.ImageLabel.ImageTransparency = self.Resizable and 0.8 or 1
             end
+        end
+        creator.TweenModule:Tween(surface, 0, {GroupTransparency = 0}):Play()
+        local baseScale = library.UIScale or 1
+        if scaleObject then scaleObject.Scale = baseScale end
+        drop.UIScale.Scale = baseScale
+        drop.BackgroundColor3 = root.Background.ImageColor3
+        local compact = v2.Island.CompactFrame
+        local startPosition = compact and (compact.AbsolutePosition + compact.AbsoluteSize / 2 - surface.AbsolutePosition)
+            or Vector2.new(surface.AbsoluteSize.X / 2, 40)
+        startPosition = Vector2.new(math.clamp(startPosition.X, 20 - surface.AbsolutePosition.X, math.max(20 - surface.AbsolutePosition.X, surface.AbsoluteSize.X - 20)), math.max(32 - surface.AbsolutePosition.Y, startPosition.Y))
+        drop.Position, drop.Size = UDim2.fromOffset(startPosition.X, startPosition.Y), UDim2.fromOffset(30, 30)
+        drop.Corner.CornerRadius, drop.Visible = UDim.new(0, 15), true
+        creator.TweenModule:Tween(drop, 0.18, {Position = UDim2.fromOffset(startPosition.X, startPosition.Y + 54)},
+            Enum.EasingStyle.Quad, Enum.EasingDirection.In):Play()
+        if self.OpenButtonMain and self.IsOpenButtonEnabled then self.OpenButtonMain:Visible(false) end
+        library:ToggleAcrylic(true)
+        if self.OnOpenCallback then task.spawn(library.Creator.SafeCallback, self.OnOpenCallback) end
+        task.delay(0.18, function()
+            if token ~= transition or context.Destroying then return end
+            context.WindowPhase = "expand"
+            creator.TweenModule:Tween(drop, 0.28, {Size = self.Size, Position = context.RestorePosition},
+                Enum.EasingStyle.Quart, Enum.EasingDirection.Out):Play()
+            creator.TweenModule:Tween(drop.Corner, 0.28, {CornerRadius = UDim.new(0, self.Radius)}):Play()
         end)
-        task.delay(0.32, function()
-            if token == transition and not context.Destroying then
-                context.LifecycleTransition = false
-                context:UpdateFade()
+        task.delay(0.47, function()
+            if token ~= transition or context.Destroying then return end
+            context.WindowPhase = "cards"
+            local cards = prepareCards()
+            context.RevealCardCount, context.CardRevealTimes = #cards, {}
+            root.Visible, root.Main.Visible, drop.Visible = true, true, false
+            self.CanDropdown, self.CanResize = true, self.Resizable
+            blur.Transparency = 0.15
+            creator.TweenModule:Tween(blur, 0.15, {Transparency = 1}):Play()
+            context.LifecycleTransition = false
+            context:UpdateFade()
+            for index, card in ipairs(cards) do
+                task.delay((index - 1) * 0.05, function()
+                    if token ~= transition or context.Destroying then return end
+                    context.RevealedCards = index
+                    context.CardRevealTimes[index] = os.clock()
+                    for _, item in ipairs(card) do
+                        if item.object.Parent then creator.TweenModule:Tween(item.object, 0.16, item.properties):Play() end
+                    end
+                end)
             end
+            task.delay(#cards * 0.05 + 0.18, function()
+                if token == transition and not context.Destroying then
+                    context.WindowPhase = "shown"
+                    table.clear(pendingCards)
+                end
+            end)
         end)
-        return result
+        return self
     end
     window.V2Context = context
     DialogFactory(context, v2)
@@ -60207,6 +60318,11 @@ function Bridge.AttachWindow(window, library, properties)
     })
     window.WindowActivity, window.IslandActions = activity, actions
     window.Island = island
+    Sidebar.Attach(window, library)
+    -- The initial v1 constructor has a deferred open; supersede its size tween.
+    task.delay(0.08, function()
+        if not window.Destroyed and not context.Destroying then window:Open() end
+    end)
     return window
 end
 
@@ -60216,6 +60332,148 @@ end
 
 Bridge.Names = names
 return Bridge
+
+end
+
+function a.cloudv2sidebar()
+local Sidebar = {}
+
+function Sidebar.Attach(window, library)
+    local creator = library.Creator
+    local TweenService = game:GetService("TweenService")
+    local sidebar = window.UIElements.SideBarContainer
+    local scroll = window.UIElements.SideBar
+    local header = window.UIElements.SidebarHeader
+    local panel = window.UIElements.MainBar
+    local expandedWidth, railWidth = window.SideBarWidth, 60
+    local serial, collapsed = 0, false
+    local sections, tabSizes, iconPositions = {}, {}, {}
+    local profile
+    for _, child in window.UIElements.Main.Main:GetChildren() do
+        if child:IsA("TextButton") and child:FindFirstChild("UserIcon") then profile = child; break end
+    end
+    if profile then
+        profile.Name = "SidebarUser"
+        profile.Parent = sidebar
+        profile.ClipsDescendants = true
+    end
+    sidebar.ClipsDescendants = true
+    local width = Instance.new("NumberValue")
+    width.Name, width.Value, width.Parent = "SidebarWidthMotion", expandedWidth, sidebar
+    local function layout()
+        local value = width.Value
+        window.SideBarWidth = value
+        sidebar.Size = UDim2.new(0, value, 1, -window.Topbar.Height)
+        panel.Size = UDim2.new(1, -value, 1, -window.Topbar.Height)
+        local footer = window.User.Enabled and not collapsed and 62 or 0
+        scroll.AnchorPoint, scroll.Position = Vector2.new(0, 0), UDim2.fromOffset(0, 58)
+        scroll.Size = UDim2.new(1, 0, 1, -58 - footer)
+        sidebar.Content.AnchorPoint, sidebar.Content.Position = Vector2.new(0, 0), UDim2.fromOffset(0, 58)
+        sidebar.Content.Size = scroll.Size
+        if profile then
+            profile.AnchorPoint = Vector2.new(0, 1)
+            profile.Size = UDim2.new(1, -window.UIPadding, 0, 52)
+            profile.ZIndex = 5
+            profile.Position = UDim2.new(0, window.UIPadding / 2, 1, -window.UIPadding / 2)
+            profile.Visible = window.User.Enabled and not collapsed
+        end
+    end
+    creator.AddSignal(width.Changed, layout)
+    local function applyTab(tab, animate)
+        local main = tab.UIElements.Main
+        local frame, label = main.Frame, main.Frame.TextLabel
+        tabSizes[tab] = tabSizes[tab] or main.Size
+        main.ClipsDescendants = true
+        frame.UIListLayout.HorizontalAlignment = collapsed and Enum.HorizontalAlignment.Center or Enum.HorizontalAlignment.Left
+        frame.UIListLayout.Padding = UDim.new(0, collapsed and 0 or 10)
+        main.Size = collapsed and UDim2.new(1, 0, 0, 36) or tabSizes[tab]
+        if collapsed then
+            if animate then
+                creator.Tween(label, 0.1, {TextTransparency = 1}):Play()
+                local token = serial
+                task.delay(0.11, function() if token == serial and collapsed and label.Parent then label.Visible = false end end)
+            else label.Visible = false end
+        else
+            label.Visible = true
+            tab:ApplyStyle(tab.Selected, true)
+            if animate then
+                local alpha = label.TextTransparency
+                label.TextTransparency = 1
+                creator.Tween(label, 0.15, {TextTransparency = alpha}):Play()
+            end
+        end
+    end
+    local function resizeSection(frame)
+        if collapsed and frame.Parent then
+            local size = UDim2.new(1, 0, 0, frame.Content.AbsoluteSize.Y)
+            if frame.Size ~= size then frame.Size = size end
+        end
+    end
+    local function scanSections()
+        for _, frame in scroll.Frame:GetChildren() do
+            if frame:IsA("Frame") and frame:FindFirstChild("Content") and frame:FindFirstChild("TextButton") then
+                if not sections[frame] then
+                    sections[frame] = {Size = frame.Size, Position = frame.Content.Position}
+                    creator.AddSignal(frame:GetPropertyChangedSignal("Size"), function() resizeSection(frame) end)
+                    creator.AddSignal(frame.Content:GetPropertyChangedSignal("AbsoluteSize"), function() resizeSection(frame) end)
+                end
+                if collapsed then
+                    frame.TextButton.Visible = false
+                    frame.Content.Position = UDim2.fromOffset(0, 0)
+                    resizeSection(frame)
+                else
+                    frame.TextButton.Visible = true
+                    frame.Content.Position = sections[frame].Position
+                end
+            end
+        end
+    end
+    creator.AddSignal(scroll.Frame.ChildAdded, function() task.defer(scanSections) end)
+    local newTab = window.TabModule.New
+    window.TabModule.New = function(config, scale)
+        local tab = newTab(config, scale)
+        applyTab(tab, false)
+        return tab
+    end
+    function window:SetSidebarCollapsed(value)
+        value = value == true
+        if value == collapsed then return self end
+        serial = serial + 1
+        if value then
+            for frame, state in pairs(sections) do if frame.Parent then state.Size = frame.Size end end
+        end
+        collapsed, self.SidebarCollapsed = value, value
+        if header then
+            header.Title.Visible = not collapsed
+            for _, child in header:GetChildren() do
+                if child:IsA("GuiObject") and child.Name ~= "Title" then
+                    iconPositions[child] = iconPositions[child] or {child.Position, child.AnchorPoint}
+                    child.Position = collapsed and UDim2.fromScale(0.5, 0.5) or iconPositions[child][1]
+                    child.AnchorPoint = collapsed and Vector2.new(0.5, 0.5) or iconPositions[child][2]
+                end
+            end
+        end
+        if sidebar:FindFirstChild("Search") then sidebar.Search.Visible = not collapsed end
+        for _, tab in pairs(self.TabModule.Tabs) do applyTab(tab, true) end
+        scanSections()
+        if not collapsed then
+            for frame, state in pairs(sections) do if frame.Parent then frame.Size = state.Size end end
+        end
+        TweenService:Create(width, TweenInfo.new(0.24, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+            {Value = collapsed and railWidth or expandedWidth}):Play()
+        layout()
+        return self
+    end
+    function window:ToggleSidebar() return self:SetSidebarCollapsed(not collapsed) end
+    function window.User:Enable() self.Enabled = true; layout(); return self end
+    function window.User:Disable() self.Enabled = false; layout(); return self end
+    creator.Tween(sidebar, 0, {Size = UDim2.new(0, expandedWidth, 1, -window.Topbar.Height)}):Play()
+    window.SidebarCollapsed = false
+    scanSections()
+    layout()
+end
+
+return Sidebar
 
 end
 -- CLOUD_UI_V2_RUNTIME_END
@@ -63196,10 +63454,12 @@ end
 end
 end)
 
+if not av.DeferOpen then
 task.spawn(function()
 
 aw:Open()
 end)
+end
 
 function aw.EditOpenButton(F,G)
 return aw.OpenButtonMain:Edit(G)
@@ -63855,11 +64115,8 @@ end
 			Creator.AddSignal(control.MouseButton1Click, callback)
 			return control
 		end
-		local hidden = false
 		button("solar:panel-left-linear", 0, function()
-			hidden = not hidden
-			sidebar.Visible = not hidden
-			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)
+			if Window.ToggleSidebar then Window:ToggleSidebar() end
 		end)
 		local history, cursor, navigating = {}, 0, false
 		local originalSelect = Window.TabModule.SelectTab
@@ -64304,6 +64561,7 @@ task.wait()
 until b
 end
 
+aA.DeferOpen=true
 local h=aB(aA)
 a.load'cloudv2bridge'.AttachWindow(h,aa,aA)
 

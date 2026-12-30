@@ -1659,10 +1659,12 @@ return function(Config)
 		end
 	end)
 
+	if not Config.DeferOpen then
 	task.spawn(function()
 		--task.wait(1.38583)
 		Window:Open()
 	end)
+	end
 
 	function Window:EditOpenButton(OpenButtonConfig)
 		return Window.OpenButtonMain:Edit(OpenButtonConfig)
@@ -2318,11 +2320,8 @@ return function(Config)
 			Creator.AddSignal(control.MouseButton1Click, callback)
 			return control
 		end
-		local hidden = false
 		button("solar:panel-left-linear", 0, function()
-			hidden = not hidden
-			sidebar.Visible = not hidden
-			Window.UIElements.MainBar.Size = UDim2.new(1, hidden and 0 or -Window.SideBarWidth, 1, -Window.Topbar.Height)
+			if Window.ToggleSidebar then Window:ToggleSidebar() end
 		end)
 		local history, cursor, navigating = {}, 0, false
 		local originalSelect = Window.TabModule.SelectTab

@@ -97,10 +97,11 @@ def update_bundle():
     text = dist.read_text(encoding="utf-8")
     text = re.sub(r"-- CLOUD_UI_V2_RUNTIME_BEGIN\n.*?-- CLOUD_UI_V2_RUNTIME_END\n", "", text, flags=re.S)
     functions = []
-    for key, filename in [("cloudv2runtime", "Runtime"), ("cloudv2dialog", "Dialog"), ("cloudv2bridge", "Bridge")]:
+    for key, filename in [("cloudv2runtime", "Runtime"), ("cloudv2dialog", "Dialog"), ("cloudv2bridge", "Bridge"), ("cloudv2sidebar", "Sidebar")]:
         source = (ROOT / f"src/v2/{filename}.lua").read_text(encoding="utf-8")
         source = source.replace('require("./Runtime")', "a.load'cloudv2runtime'")
         source = source.replace('require("./Dialog")', "a.load'cloudv2dialog'")
+        source = source.replace('require("./Sidebar")', "a.load'cloudv2sidebar'")
         functions.append(f"function a.{key}()\n{source}\nend\n")
     marker = "function a.ag()"
     insert = "-- CLOUD_UI_V2_RUNTIME_BEGIN\n" + "\n".join(functions) + "-- CLOUD_UI_V2_RUNTIME_END\n"
@@ -114,6 +115,8 @@ def update_bundle():
     text = text[:start] + "\n" + source + "\nend " + text[end:]
     text = text.replace("a.load'cloudv2bridge'.AttachWindow(h,aa)", "a.load'cloudv2bridge'.AttachWindow(h,aa,aA)")
     old = "local h=aB(aA)"
+    if "aA.DeferOpen=true\n" + old not in text:
+        text = text.replace(old, "aA.DeferOpen=true\n" + old, 1)
     if "a.load'cloudv2bridge'.AttachWindow(h,aa,aA)" not in text:
         assert text.count(old) == 1
         text = text.replace(old, old + "\na.load'cloudv2bridge'.AttachWindow(h,aa,aA)")

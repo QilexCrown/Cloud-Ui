@@ -413,6 +413,7 @@ function WindUI:CreateWindow(Config)
 		until CanLoadWindow
 	end
 
+	Config.DeferOpen = true
 	local Window = CreateWindow(Config)
 	require("./v2/Bridge").AttachWindow(Window, WindUI, Config)
 
