@@ -8974,8 +8974,8 @@ function KeySystemModule:New(Properties, Library)
     local textBox=InputFrame.InputFrame.Highlight.TextBox
     textBox.AutomaticSize=Enum.AutomaticSize.None
     textBox.Size=UDim2.fromScale(1,1)
-    local clear=StretchButtonModule:New({Icon="lucide:x",IconSize=10,Size=20,
-        Parent=InputFrame.HolderFrame,Window=KeySystem,IsBlur=true,IconColor="White",
+    local clear=StretchButtonModule:New({Icon="lucide:x",IconSize=12,Size=20,
+        Parent=InputFrame.HolderFrame,Window=KeySystem,IsBlur=true,IconColor="StretchButtonIcon",
         OnClick=function()
             InputFrame:Set("")
             textBox:CaptureFocus()
