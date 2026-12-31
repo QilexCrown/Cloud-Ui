@@ -465,7 +465,7 @@ function Bridge.KeySystem(library, properties)
     config.IconColor = config.IconColor or "White"
     config.ButtonAccentColor = config.ButtonAccentColor or "White"
     config.ButtonTitleColor = config.ButtonTitleColor or "Black"
-    if config.ShowDetails and not config.Size then config.Size = Vector2.new(720, 450) end
+    if config.ShowDetails and not config.Size then config.Size = Vector2.new(540, 345) end
     return Bridge.Get(library):KeySystem(config)
 end
 

@@ -116,5 +116,9 @@ Get Key button copies the preview password.
 in the rounded native image component. The split layout preserves the native
 key input dimensions, uses the native glass button surface for the game card,
 and shows game/executor metadata with icons. Status is amber while awaiting
-a key, red after rejection, and green after acceptance. The showcase includes
-the supplied cloud photograph in `assets/keysystem-clouds.jpg`.
+a key, red after rejection, and green after acceptance. The compact showcase omits the optional image.
+
+The split key panel defaults to 540 x 345. Continue and Get Key sit beside
+the native input in the bottom row. Typing reveals a small glass clear button
+inside the input; clearing keeps keyboard focus in the field. The game card
+uses one rounded glass surface with a fine border.

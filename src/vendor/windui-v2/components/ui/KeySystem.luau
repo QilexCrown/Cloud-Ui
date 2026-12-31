@@ -357,7 +357,7 @@ function KeySystemModule:New(Properties, Library)
 
 		IsBlur = true,
 
-		AutoTitleSize = true,
+		AutoTitleSize = false,
 		OnChange = function(Value, EnterPressed)
 			if EnterPressed then
 				CheckKey(Value)
@@ -368,6 +368,33 @@ function KeySystemModule:New(Properties, Library)
 		Library = Library,
 		Parent = Footer.InputHolder,
 	})
+
+
+    -- Keep the native input; the clear action occupies its trailing padding.
+    local textBox=InputFrame.InputFrame.Highlight.TextBox
+    textBox.AutomaticSize=Enum.AutomaticSize.None
+    textBox.Size=UDim2.fromScale(1,1)
+    local clear=StretchButtonModule:New({Icon="lucide:x",IconSize=10,Size=20,
+        Parent=InputFrame.HolderFrame,Window=KeySystem,IsBlur=true,IconColor="White",
+        OnClick=function()
+            InputFrame:Set("")
+            textBox:CaptureFocus()
+        end})
+    clear.HolderFrame.Name="ClearKey"
+    clear.HolderFrame.AnchorPoint=Vector2.new(1,0.5)
+    clear.HolderFrame.Position=UDim2.new(1,-5,0.5,0)
+    clear.HolderFrame.ZIndex=1000000
+    local inputPadding=InputFrame.InputFrame.Highlight.UIPadding
+    local nativeRightPadding=inputPadding.PaddingRight
+    local function updateClear()
+        local hasText=textBox.Text~=""
+        clear.HolderFrame.Visible=hasText
+        inputPadding.PaddingRight=hasText and UDim.new(0,nativeRightPadding.Offset+26) or nativeRightPadding
+    end
+    Creator:AddSignal(textBox:GetPropertyChangedSignal("Text"),updateClear)
+    updateClear()
+    KeySystem.ClearButton=clear
+    KeySystem.Input=InputFrame
 
 	--left and right
 	do
@@ -595,13 +622,13 @@ function KeySystemModule:New(Properties, Library)
         Topbar.Content.Left.UIPadding.PaddingLeft = UDim.new(0, 20)
         local description = content:FindFirstChildOfClass("ScrollingFrame")
         description.Position = UDim2.fromOffset(20, 76)
-        description.Size = UDim2.new(0.62, -40, 1, -175)
+        description.Size = UDim2.new(0.58, -32, 1, -155)
         description.UIPadding.PaddingTop = UDim.new(0, 0)
         description.UIPadding.PaddingLeft = UDim.new(0, 0)
         description.UIPadding.PaddingBottom = UDim.new(0, 0)
-        Footer.Size = UDim2.new(1, 0, 0, TopbarHeight * 2 + 12)
+        Footer.Size = UDim2.new(1, 0, 0, TopbarHeight + 12)
         Footer.InputHolder.Position = UDim2.fromOffset(20, 0)
-        Footer.InputHolder.Size = UDim2.new(0.62, -40, 0, TopbarHeight)
+        Footer.InputHolder.Size = UDim2.new(0.58, -32, 0, TopbarHeight)
         Footer.InputHolder.UIPadding.PaddingLeft = UDim.new(0, 0)
         Footer.InputHolder.UIPadding.PaddingRight = UDim.new(0, 0)
         Footer.Content.Position = UDim2.new(0, 0, 1, -12)
@@ -612,10 +639,10 @@ function KeySystemModule:New(Properties, Library)
             KeySystem.GetKeyButton.HolderFrame.Parent = Footer.Content.Right
             KeySystem.GetKeyButton.HolderFrame.LayoutOrder = 1
         end
-        Creator:New("Frame", {Parent=content,Name="DetailsDivider",Position=UDim2.new(0.62,0,0,56),
+        Creator:New("Frame", {Parent=content,Name="DetailsDivider",Position=UDim2.new(0.58,0,0,56),
             Size=UDim2.new(0,1,1,-135),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.93,BorderSizePixel=0})
         local details=Creator:New("Frame", {Parent=content,Name="GameDetails",BackgroundTransparency=1,
-            Position=UDim2.new(0.62,18,0,72),Size=UDim2.new(0.38,-38,1,-170)})
+            Position=UDim2.new(0.58,14,0,66),Size=UDim2.new(0.42,-34,1,-135)})
         local function text(parent,name,value,y,height,color)
             return Creator:New("TextLabel", {Parent=parent,Name=name,Text=value,TextSize=13,
                 FontFace=Creator:SetFont("Regular"),BackgroundTransparency=1,TextXAlignment="Left",
@@ -623,19 +650,24 @@ function KeySystemModule:New(Properties, Library)
                 ThemeTag={TextColor3=color or "Foreground"}})
         end
         text(details,"Heading","Detected game",0,24)
-        local glass=ButtonModule:New({Title="",Parent=details,Window=KeySystem,AccentColor="StretchButton2",
-            FullWidth=true,FullHeight=true,IsBlur=true,Radius=16})
-        local card=glass.HolderFrame
-        card.Name="GameCard";card.Position=UDim2.fromOffset(0,30);card.Size=UDim2.new(1,0,0,76)
-        KeySystem.GameCard=glass
+        local card=Creator:New("Frame",{Parent=details,Name="GameCard",Position=UDim2.fromOffset(0,26),
+            Size=UDim2.new(1,0,0,60),BackgroundColor3=Color3.fromRGB(255,255,255),BackgroundTransparency=0.94,
+            BorderSizePixel=0,ClipsDescendants=true},{
+            Creator:New("UICorner",{CornerRadius=UDim.new(0,12)}),
+            Creator:New("UIStroke",{Thickness=1,Color=Color3.new(1,1,1),Transparency=0.87}),
+            Creator:New("UIGradient",{Rotation=110,Transparency=NumberSequence.new({
+                NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1,0.45)})}),
+            Creator:New("UIBlur",{Strength="Light"}),
+        })
+        KeySystem.GameCard={HolderFrame=card,IsBlur=true}
         local gameIcon=Creator:New("ImageLabel", {Parent=card,Name="GameIcon",BackgroundTransparency=1,
-            Position=UDim2.fromOffset(12,14),Size=UDim2.fromOffset(48,48),
+            Position=UDim2.fromOffset(10,10),Size=UDim2.fromOffset(40,40),
             Image="rbxthumb://type=GameIcon&id="..game.GameId.."&w=150&h=150"}, {
             Creator:New("UICorner",{CornerRadius=UDim.new(0,10)})})
         local gameName=text(card,"GameName","Current experience",17,22)
-        gameName.Position=UDim2.fromOffset(70,17);gameName.Size=UDim2.new(1,-80,0,22)
+        gameName.Position=UDim2.fromOffset(60,8);gameName.Size=UDim2.new(1,-70,0,22);gameName.TextSize=12
         local place=text(card,"PlaceId","Roblox - "..game.PlaceId,39,20,"Placeholder2")
-        place.Position=UDim2.fromOffset(70,39);place.Size=UDim2.new(1,-80,0,20);place.TextSize=11
+        place.Position=UDim2.fromOffset(60,31);place.Size=UDim2.new(1,-70,0,20);place.TextSize=10
         task.spawn(function()
             local ok,info=pcall(function() return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId) end)
             if ok and gameName.Parent then
@@ -645,32 +677,32 @@ function KeySystemModule:New(Properties, Library)
                 end
             end
         end)
-        text(details,"ExecutorLabel","Executor",122,24,"Placeholder2")
+        text(details,"ExecutorLabel","Executor",96,24,"Placeholder2")
         local executor="Roblox"
         local identify=identifyexecutor or getexecutorname
         if identify then local ok,name=pcall(identify);if ok then executor=tostring(name) end end
-        local executorText=text(details,"Executor",executor,122,24)
-        executorText.Position=UDim2.new(0.44,0,0,122);executorText.Size=UDim2.new(0.56,0,0,24)
-        text(details,"StatusLabel","Status",150,24,"Placeholder2")
-        local status=text(details,"Status","Key required",150,24)
-        status.Position=UDim2.new(0.44,14,0,150);status.Size=UDim2.new(0.56,-14,0,24)
-        Creator:New("Frame",{Parent=details,Name="StatusDot",Position=UDim2.new(0.44,0,0,159),
+        local executorText=text(details,"Executor",executor,96,24)
+        executorText.Position=UDim2.new(0.44,0,0,96);executorText.Size=UDim2.new(0.56,0,0,24)
+        text(details,"StatusLabel","Status",120,24,"Placeholder2")
+        local status=text(details,"Status","Key required",120,24)
+        status.Position=UDim2.new(0.44,14,0,120);status.Size=UDim2.new(0.56,-14,0,24)
+        Creator:New("Frame",{Parent=details,Name="StatusDot",Position=UDim2.new(0.44,0,0,129),
             Size=UDim2.fromOffset(6,6),BorderSizePixel=0,BackgroundColor3=Color3.fromRGB(255,185,45)}, {
             Creator:New("UICorner",{CornerRadius=UDim.new(1,0)})})
-        Creator:New("Frame",{Parent=details,Position=UDim2.fromOffset(0,190),Size=UDim2.new(1,0,0,1),
+        Creator:New("Frame",{Parent=details,Position=UDim2.fromOffset(0,148),Size=UDim2.new(1,0,0,1),
             BorderSizePixel=0,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.85})
-        text(details,"VerificationLabel","Verification",207,24)
-        text(details,"Verification","Awaiting key",235,24,"Placeholder2")
+        text(details,"VerificationLabel","Verification",158,24)
+        text(details,"Verification","Awaiting key",180,24,"Placeholder2")
         local function detailIcon(labelName,iconName,y)
             local icon=Creator.IconsModule:GetImage({Icon=iconName,IconSize=14,IconTheme="White"})
             icon.Name=labelName.."Icon";icon.Parent=details;icon.Position=UDim2.fromOffset(0,y+5)
             details[labelName].Position=UDim2.fromOffset(22,y)
-            details[labelName].Size=UDim2.new(labelName=="Heading" and 1 or 0.44,-22,0,24)
+            details[labelName].Size=UDim2.new((labelName=="Heading" or labelName=="VerificationLabel") and 1 or 0.44,-22,0,24)
         end
         detailIcon("Heading","solar:gamepad-linear",0)
-        detailIcon("ExecutorLabel","solar:cpu-linear",122)
-        detailIcon("StatusLabel","solar:info-circle-linear",150)
-        detailIcon("VerificationLabel","solar:shield-check-linear",207)
+        detailIcon("ExecutorLabel","solar:cpu-linear",96)
+        detailIcon("StatusLabel","solar:info-circle-linear",120)
+        detailIcon("VerificationLabel","solar:shield-check-linear",158)
         KeySystem.DetailsFrame=details
         KeySystem.Input=InputFrame
         if Properties.PreviewImage then

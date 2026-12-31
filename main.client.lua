@@ -10,7 +10,6 @@ local keySystem = CloudUI:KeySystem({
     Icon = "solar:cloud-bold", IconColor = "White",
     ButtonAccentColor = "White", ButtonTitleColor = "Black",
     Body = "password:1234", ShowDetails = true,
-    PreviewImage = "https://raw.githubusercontent.com/QilexCrown/Cloud-Ui/main/assets/keysystem-clouds.jpg",
     GetKey = function()
         if setclipboard then setclipboard("1234") end
         CloudUI:Notify({Title = "Cloud UI", Content = "Preview password: 1234", Duration = 3})
