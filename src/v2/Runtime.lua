@@ -9132,7 +9132,7 @@ function KeySystemModule:New(Properties, Library)
 
 	-- close btn
 	StretchButtonModule:New({
-		Icon = "solar:close-circle-bold",
+		Icon = "lucide:x",
 		IconSize = math.round(13 * Creator.GlobalScale),
 		Size = math.round(24 * Creator.GlobalScale),
 		Parent = Topbar.Content.Right,
