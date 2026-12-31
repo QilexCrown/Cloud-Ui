@@ -96,3 +96,12 @@ Notifications default to the bottom-right with the original 129px bottom gap. Us
 `CloudUI:SetNotificationPosition("up")` for top-right, or
 `CloudUI:SetNotificationPosition("down")` for bottom-right. Existing notifications
 move with the stack. `SetNotificationLower(true/false)` remains supported.
+
+## Key system
+
+`CloudUI:KeySystem({Title = "Cloud UI", Body = "password:1234",
+OnKey = function(key) return key == "1234" end})` uses the native v2 key
+panel and animations. It closes after `OnKey` accepts a key. `Desc` and
+`Description` also map to `Body`. The returned panel supports `Submit(key)`,
+`Close()`, and `Closed`. Both showcase examples wait for the preview password
+`1234` before creating their windows; closing the prompt cancels the example.

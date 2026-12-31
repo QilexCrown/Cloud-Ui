@@ -128,6 +128,8 @@ def update_bundle():
     text = text[:start] + "function aa.SetNotificationLower(self,value)\nreturn a.load'cloudv2bridge'.SetNotificationPosition(self,value and \"down\" or \"up\")\nend\n\n" + text[end:]
     if "function aa.SetNotificationPosition(" not in text:
         text = text.replace("function aa.SetNotificationLower(", "function aa.SetNotificationPosition(self,position)\nreturn a.load'cloudv2bridge'.SetNotificationPosition(self,position)\nend\n\nfunction aa.SetNotificationLower(", 1)
+    if "function aa.KeySystem(" not in text:
+        text = text.replace("function aa.Notify(", "function aa.KeySystem(self,config)\nreturn a.load'cloudv2bridge'.KeySystem(self,config)\nend\n\nfunction aa.Notify(", 1)
     dist.write_text(text, encoding="utf-8")
 
 

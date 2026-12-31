@@ -4,6 +4,19 @@ local ok, result = pcall(function() return require("../src/Init") end)
 if ok then CloudUI = result else
     CloudUI = assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/QilexCrown/Cloud-Ui/main/dist/main.lua")))()
 end
+local unlocked = false
+local keySystem = CloudUI:KeySystem({
+    Title = "Cloud UI", Author = "Qilex",
+    Icon = "solar:key-minimalistic-linear",
+    Body = "password:1234",
+    OnKey = function(password)
+        unlocked = password == "1234"
+        return unlocked
+    end,
+})
+repeat task.wait() until unlocked or keySystem.Closed
+if not unlocked then return end
+
 local Window = CloudUI:CreateWindow({
     Title = "Cloud UI", Author = "Qilex", Folder = "CloudUIExample",
     Icon = "solar:folder-2-bold-duotone", Size = UDim2.fromOffset(680, 506), Radius = 22,

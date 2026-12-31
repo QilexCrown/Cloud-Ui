@@ -170,6 +170,10 @@ math.clamp(WindUI.TransparencyValue, 0, 1)
 
 local Holder = WindUI.NotificationModule.Init(WindUI.NotificationGui)
 
+function WindUI:KeySystem(Config)
+	return require("./v2/Bridge").KeySystem(self, Config)
+end
+
 function WindUI:Notify(Config)
 	return require("./v2/Bridge").Notify(WindUI, Config)
 end

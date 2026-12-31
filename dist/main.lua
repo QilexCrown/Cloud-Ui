@@ -44663,7 +44663,9 @@ function KeySystemModule:New(Properties, Library)
 	Frame.HolderFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
 
 	local function CheckKey(Key)
+		if KeySystem.Closed then return false end
 		if KeySystem.OnKey and KeySystem.OnKey(Key) then
+			KeySystem.Closed = true
 			Frame:Close(true)
 			return true
 		end
@@ -44908,6 +44910,14 @@ function KeySystemModule:New(Properties, Library)
 		function(Frame: Instance) end
 	)
 
+	KeySystem.HolderFrame = Frame.HolderFrame
+	function KeySystem:Submit(Key) return CheckKey(Key) end
+	function KeySystem:Close()
+		if self.Closed then return self end
+		self.Closed = true
+		Frame:Close(true)
+		return self
+	end
 	Frame:Open()
 
 	return KeySystem
@@ -60339,6 +60349,14 @@ function Bridge.SetNotificationPosition(library, position)
     return library
 end
 
+function Bridge.KeySystem(library, properties)
+    local config = table.clone(properties or {})
+    config.Title = config.Title or "Cloud UI"
+    config.Author = config.Author or "Qilex"
+    config.Body = config.Body or config.Desc or config.Description
+    return Bridge.Get(library):KeySystem(config)
+end
+
 function Bridge.Notify(library, properties)
     return Bridge.Get(library):Notification(properties or {})
 end
@@ -64330,6 +64348,10 @@ end
 math.clamp(aa.TransparencyValue,0,1)
 
 local ay=aa.NotificationModule.Init(aa.NotificationGui)
+
+function aa.KeySystem(self,config)
+return a.load'cloudv2bridge'.KeySystem(self,config)
+end
 
 function aa.Notify(az,aA)
 return a.load'cloudv2bridge'.Notify(aa,aA)

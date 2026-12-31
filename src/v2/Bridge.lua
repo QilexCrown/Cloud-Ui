@@ -456,6 +456,14 @@ function Bridge.SetNotificationPosition(library, position)
     return library
 end
 
+function Bridge.KeySystem(library, properties)
+    local config = table.clone(properties or {})
+    config.Title = config.Title or "Cloud UI"
+    config.Author = config.Author or "Qilex"
+    config.Body = config.Body or config.Desc or config.Description
+    return Bridge.Get(library):KeySystem(config)
+end
+
 function Bridge.Notify(library, properties)
     return Bridge.Get(library):Notification(properties or {})
 end

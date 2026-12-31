@@ -327,7 +327,9 @@ function KeySystemModule:New(Properties, Library)
 	Frame.HolderFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
 
 	local function CheckKey(Key)
+		if KeySystem.Closed then return false end
 		if KeySystem.OnKey and KeySystem.OnKey(Key) then
+			KeySystem.Closed = true
 			Frame:Close(true)
 			return true
 		end
@@ -572,6 +574,14 @@ function KeySystemModule:New(Properties, Library)
 		function(Frame: Instance) end
 	)
 
+	KeySystem.HolderFrame = Frame.HolderFrame
+	function KeySystem:Submit(Key) return CheckKey(Key) end
+	function KeySystem:Close()
+		if self.Closed then return self end
+		self.Closed = true
+		Frame:Close(true)
+		return self
+	end
 	Frame:Open()
 
 	return KeySystem
