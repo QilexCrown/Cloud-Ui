@@ -105,3 +105,16 @@ panel and animations. It closes after `OnKey` accepts a key. `Desc` and
 `Description` also map to `Body`. The returned panel supports `Submit(key)`,
 `Close()`, and `Closed`. Both showcase examples wait for the preview password
 `1234` before creating their windows; closing the prompt cancels the example.
+
+The key panel defaults to a white Continue button with dark text and a white
+`solar:cloud-bold` icon. `GetKey` accepts a link string to copy or a callback;
+providing it shows a Get Key button. Enable `ShowDetails = true` for the split
+layout with current game, executor, and verification details. The example's
+Get Key button copies the preview password.
+
+`PreviewImage` accepts a Roblox image URI or an image URL and displays it
+in the rounded native image component. The split layout preserves the native
+key input dimensions, uses the native glass button surface for the game card,
+and shows game/executor metadata with icons. Status is amber while awaiting
+a key, red after rejection, and green after acceptance. The showcase includes
+the supplied cloud photograph in `assets/keysystem-clouds.jpg`.

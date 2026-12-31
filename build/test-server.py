@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = {"/dist/main.lua": ROOT / "dist/main.lua", "/main.client.lua": ROOT / "main.client.lua",
+FILES = {"/assets/keysystem-clouds.jpg": ROOT / "assets/keysystem-clouds.jpg", "/dist/main.lua": ROOT / "dist/main.lua", "/main.client.lua": ROOT / "main.client.lua",
          "/tests/V2Elements.lua": ROOT / "tests/V2Elements.lua"}
 
 

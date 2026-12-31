@@ -461,6 +461,11 @@ function Bridge.KeySystem(library, properties)
     config.Title = config.Title or "Cloud UI"
     config.Author = config.Author or "Qilex"
     config.Body = config.Body or config.Desc or config.Description
+    config.Icon = config.Icon or "solar:cloud-bold"
+    config.IconColor = config.IconColor or "White"
+    config.ButtonAccentColor = config.ButtonAccentColor or "White"
+    config.ButtonTitleColor = config.ButtonTitleColor or "Black"
+    if config.ShowDetails and not config.Size then config.Size = Vector2.new(720, 450) end
     return Bridge.Get(library):KeySystem(config)
 end
 

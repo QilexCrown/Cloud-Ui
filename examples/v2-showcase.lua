@@ -7,8 +7,14 @@ end
 local unlocked = false
 local keySystem = CloudUI:KeySystem({
     Title = "Cloud UI", Author = "Qilex",
-    Icon = "solar:key-minimalistic-linear",
-    Body = "password:1234",
+    Icon = "solar:cloud-bold", IconColor = "White",
+    ButtonAccentColor = "White", ButtonTitleColor = "Black",
+    Body = "password:1234", ShowDetails = true,
+    PreviewImage = "https://raw.githubusercontent.com/QilexCrown/Cloud-Ui/main/assets/keysystem-clouds.jpg",
+    GetKey = function()
+        if setclipboard then setclipboard("1234") end
+        CloudUI:Notify({Title = "Cloud UI", Content = "Preview password: 1234", Duration = 3})
+    end,
     OnKey = function(password)
         unlocked = password == "1234"
         return unlocked

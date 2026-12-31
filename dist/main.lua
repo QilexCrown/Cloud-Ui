@@ -44665,11 +44665,21 @@ function KeySystemModule:New(Properties, Library)
 	local function CheckKey(Key)
 		if KeySystem.Closed then return false end
 		if KeySystem.OnKey and KeySystem.OnKey(Key) then
+            if KeySystem.DetailsFrame then
+                KeySystem.DetailsFrame.Verification.Text = "Verified"
+                KeySystem.DetailsFrame.Status.Text = "Verified"
+                KeySystem.DetailsFrame.StatusDot.BackgroundColor3 = Color3.fromRGB(56, 208, 111)
+            end
 			KeySystem.Closed = true
 			Frame:Close(true)
 			return true
 		end
 
+        if KeySystem.DetailsFrame then
+            KeySystem.DetailsFrame.Verification.Text = "Invalid key"
+            KeySystem.DetailsFrame.Status.Text = "Invalid key"
+            KeySystem.DetailsFrame.StatusDot.BackgroundColor3 = Color3.fromRGB(255, 82, 82)
+        end
 		return false
 	end
 
@@ -44868,7 +44878,7 @@ function KeySystemModule:New(Properties, Library)
 	})
 
 	-- contineue
-	ButtonModule:New({
+	local ContinueButton = ButtonModule:New({
 		Title = "Continue",
 		Parent = Footer.Content.Right,
 		PaddingX = math.round(6 * Creator.GlobalScale),
@@ -44883,10 +44893,16 @@ function KeySystemModule:New(Properties, Library)
 		end,
 	})
 
-	-- getkey btn
+    KeySystem.ContinueButton = ContinueButton
+    function KeySystem:GetKeyAction()
+        if self.Closed then return end
+        if type(self.GetKey) == "function" then return self.GetKey() end
+        if type(self.GetKey) == "string" and setclipboard then setclipboard(self.GetKey) end
+    end
+    -- getkey btn
 	if KeySystem.GetKey then
-		ButtonModule:New({
-			Title = "Get key",
+		KeySystem.GetKeyButton = ButtonModule:New({
+			Title = "Get Key",
 			Parent = Footer.Content.Left,
 			PaddingX = math.round(6 * Creator.GlobalScale),
 			AccentColor = "Button",
@@ -44895,9 +44911,7 @@ function KeySystemModule:New(Properties, Library)
 			IsBlur = true,
 
 			OnClick = function()
-				if Creator:IsExploit() then
-					setclipboard(KeySystem.GetKey)
-				end
+				KeySystem:GetKeyAction()
 			end,
 		})
 	end
@@ -44910,6 +44924,107 @@ function KeySystemModule:New(Properties, Library)
 		function(Frame: Instance) end
 	)
 
+    if Properties.ShowDetails then
+        local content = Frame.ModalFrame.Right
+        Topbar.Size = UDim2.new(1, 0, 0, 60)
+        Topbar.Content.Left.Size = UDim2.new(1, -60, 1, 0)
+        Topbar.Content.Left.UIPadding.PaddingLeft = UDim.new(0, 20)
+        local description = content:FindFirstChildOfClass("ScrollingFrame")
+        description.Position = UDim2.fromOffset(20, 76)
+        description.Size = UDim2.new(0.62, -40, 1, -175)
+        description.UIPadding.PaddingTop = UDim.new(0, 0)
+        description.UIPadding.PaddingLeft = UDim.new(0, 0)
+        description.UIPadding.PaddingBottom = UDim.new(0, 0)
+        Footer.Size = UDim2.new(1, 0, 0, TopbarHeight * 2 + 12)
+        Footer.InputHolder.Position = UDim2.fromOffset(20, 0)
+        Footer.InputHolder.Size = UDim2.new(0.62, -40, 0, TopbarHeight)
+        Footer.InputHolder.UIPadding.PaddingLeft = UDim.new(0, 0)
+        Footer.InputHolder.UIPadding.PaddingRight = UDim.new(0, 0)
+        Footer.Content.Position = UDim2.new(0, 0, 1, -12)
+        Footer.Content.Right.UIPadding.PaddingRight = UDim.new(0, 20)
+        Footer.Content.Right.UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        ContinueButton.HolderFrame.LayoutOrder = 2
+        if KeySystem.GetKeyButton then
+            KeySystem.GetKeyButton.HolderFrame.Parent = Footer.Content.Right
+            KeySystem.GetKeyButton.HolderFrame.LayoutOrder = 1
+        end
+        Creator:New("Frame", {Parent=content,Name="DetailsDivider",Position=UDim2.new(0.62,0,0,56),
+            Size=UDim2.new(0,1,1,-135),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.93,BorderSizePixel=0})
+        local details=Creator:New("Frame", {Parent=content,Name="GameDetails",BackgroundTransparency=1,
+            Position=UDim2.new(0.62,18,0,72),Size=UDim2.new(0.38,-38,1,-170)})
+        local function text(parent,name,value,y,height,color)
+            return Creator:New("TextLabel", {Parent=parent,Name=name,Text=value,TextSize=13,
+                FontFace=Creator:SetFont("Regular"),BackgroundTransparency=1,TextXAlignment="Left",
+                TextTruncate="AtEnd",Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,0,0,height),
+                ThemeTag={TextColor3=color or "Foreground"}})
+        end
+        text(details,"Heading","Detected game",0,24)
+        local glass=ButtonModule:New({Title="",Parent=details,Window=KeySystem,AccentColor="StretchButton2",
+            FullWidth=true,FullHeight=true,IsBlur=true,Radius=16})
+        local card=glass.HolderFrame
+        card.Name="GameCard";card.Position=UDim2.fromOffset(0,30);card.Size=UDim2.new(1,0,0,76)
+        KeySystem.GameCard=glass
+        local gameIcon=Creator:New("ImageLabel", {Parent=card,Name="GameIcon",BackgroundTransparency=1,
+            Position=UDim2.fromOffset(12,14),Size=UDim2.fromOffset(48,48),
+            Image="rbxthumb://type=GameIcon&id="..game.GameId.."&w=150&h=150"}, {
+            Creator:New("UICorner",{CornerRadius=UDim.new(0,10)})})
+        local gameName=text(card,"GameName","Current experience",17,22)
+        gameName.Position=UDim2.fromOffset(70,17);gameName.Size=UDim2.new(1,-80,0,22)
+        local place=text(card,"PlaceId","Roblox - "..game.PlaceId,39,20,"Placeholder2")
+        place.Position=UDim2.fromOffset(70,39);place.Size=UDim2.new(1,-80,0,20);place.TextSize=11
+        task.spawn(function()
+            local ok,info=pcall(function() return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId) end)
+            if ok and gameName.Parent then
+                gameName.Text=info.Name
+                if info.IconImageAssetId and info.IconImageAssetId > 0 then
+                    gameIcon.Image="rbxassetid://"..info.IconImageAssetId
+                end
+            end
+        end)
+        text(details,"ExecutorLabel","Executor",122,24,"Placeholder2")
+        local executor="Roblox"
+        local identify=identifyexecutor or getexecutorname
+        if identify then local ok,name=pcall(identify);if ok then executor=tostring(name) end end
+        local executorText=text(details,"Executor",executor,122,24)
+        executorText.Position=UDim2.new(0.44,0,0,122);executorText.Size=UDim2.new(0.56,0,0,24)
+        text(details,"StatusLabel","Status",150,24,"Placeholder2")
+        local status=text(details,"Status","Key required",150,24)
+        status.Position=UDim2.new(0.44,14,0,150);status.Size=UDim2.new(0.56,-14,0,24)
+        Creator:New("Frame",{Parent=details,Name="StatusDot",Position=UDim2.new(0.44,0,0,159),
+            Size=UDim2.fromOffset(6,6),BorderSizePixel=0,BackgroundColor3=Color3.fromRGB(255,185,45)}, {
+            Creator:New("UICorner",{CornerRadius=UDim.new(1,0)})})
+        Creator:New("Frame",{Parent=details,Position=UDim2.fromOffset(0,190),Size=UDim2.new(1,0,0,1),
+            BorderSizePixel=0,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.85})
+        text(details,"VerificationLabel","Verification",207,24)
+        text(details,"Verification","Awaiting key",235,24,"Placeholder2")
+        local function detailIcon(labelName,iconName,y)
+            local icon=Creator.IconsModule:GetImage({Icon=iconName,IconSize=14,IconTheme="White"})
+            icon.Name=labelName.."Icon";icon.Parent=details;icon.Position=UDim2.fromOffset(0,y+5)
+            details[labelName].Position=UDim2.fromOffset(22,y)
+            details[labelName].Size=UDim2.new(labelName=="Heading" and 1 or 0.44,-22,0,24)
+        end
+        detailIcon("Heading","solar:gamepad-linear",0)
+        detailIcon("ExecutorLabel","solar:cpu-linear",122)
+        detailIcon("StatusLabel","solar:info-circle-linear",150)
+        detailIcon("VerificationLabel","solar:shield-check-linear",207)
+        KeySystem.DetailsFrame=details
+        KeySystem.Input=InputFrame
+        if Properties.PreviewImage then
+            local uri=Properties.PreviewImage
+            local remote=type(uri)=="string" and uri:match("^https?://")
+            local preview=ImageModule:New({Parent=content,Window=KeySystem,Image=remote and "" or uri,
+                Radius=16,ScaleType="Crop",IsStroke=true})
+            preview.ImageFrame.Name="PreviewImage"
+            preview.ImageFrame.Position=UDim2.fromOffset(20,112)
+            preview.ImageFrame.Size=UDim2.new(0.62,-40,1,-112-(TopbarHeight*2+32))
+            preview.ImageFrame.BackgroundTransparency=1
+            KeySystem.PreviewImage=preview.ImageFrame
+            if remote then task.spawn(function()
+                local ok,asset=pcall(Creator.LoadAsset,Creator,uri)
+                if ok and preview.ImageFrame.Parent then preview:Set(asset) end
+            end) end
+        end
+    end
 	KeySystem.HolderFrame = Frame.HolderFrame
 	function KeySystem:Submit(Key) return CheckKey(Key) end
 	function KeySystem:Close()
@@ -53896,8 +54011,11 @@ function Creator:LoadAsset(Url)
 		local Success, Result = pcall(function()
 			return request({ Url = Url, Method = "GET", Headers = { ["User-Agent"] = "Mozilla/5.0" } })
 		end)
-		if Success and Result then
-			local Filename = "cache/" .. self:HashString(Url)
+		if Success and Result and (not Result.StatusCode or Result.StatusCode == 200) then
+			local path = tostring(Url):match("^[^?#]+") or tostring(Url)
+            local extension = string.lower(path:match("%.([%w]+)$") or "png")
+            if extension ~= "jpg" and extension ~= "jpeg" and extension ~= "webp" and extension ~= "png" then extension = "png" end
+            local Filename = "cache/" .. self:HashString(Url) .. "-" .. self:HashString(Result.Body) .. "." .. extension
 			self.FileSystemModule:WriteFile(Filename, Result.Body)
 
 			return getcustomasset(Filename)
@@ -60354,6 +60472,11 @@ function Bridge.KeySystem(library, properties)
     config.Title = config.Title or "Cloud UI"
     config.Author = config.Author or "Qilex"
     config.Body = config.Body or config.Desc or config.Description
+    config.Icon = config.Icon or "solar:cloud-bold"
+    config.IconColor = config.IconColor or "White"
+    config.ButtonAccentColor = config.ButtonAccentColor or "White"
+    config.ButtonTitleColor = config.ButtonTitleColor or "Black"
+    if config.ShowDetails and not config.Size then config.Size = Vector2.new(720, 450) end
     return Bridge.Get(library):KeySystem(config)
 end
 

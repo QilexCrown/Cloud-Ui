@@ -360,8 +360,11 @@ function Creator:LoadAsset(Url)
 		local Success, Result = pcall(function()
 			return request({ Url = Url, Method = "GET", Headers = { ["User-Agent"] = "Mozilla/5.0" } })
 		end)
-		if Success and Result then
-			local Filename = "cache/" .. self:HashString(Url)
+		if Success and Result and (not Result.StatusCode or Result.StatusCode == 200) then
+			local path = tostring(Url):match("^[^?#]+") or tostring(Url)
+            local extension = string.lower(path:match("%.([%w]+)$") or "png")
+            if extension ~= "jpg" and extension ~= "jpeg" and extension ~= "webp" and extension ~= "png" then extension = "png" end
+            local Filename = "cache/" .. self:HashString(Url) .. "-" .. self:HashString(Result.Body) .. "." .. extension
 			self.FileSystemModule:WriteFile(Filename, Result.Body)
 
 			return getcustomasset(Filename)
