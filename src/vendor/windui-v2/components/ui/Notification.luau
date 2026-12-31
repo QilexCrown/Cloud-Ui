@@ -75,7 +75,7 @@ function NotificationModule:Init(ScreenGui)
 		Right = ScreenGui.AbsoluteSize.X - CalibrateFrame.AbsolutePosition.X
 
 		Frame.Size = UDim2.new(0, self.Width, 1, TopLeft.Y)
-		Frame.Position = UDim2.new(1, -Right, 0, -TopLeft.Y)
+		Frame.Position = UDim2.new(1, 0, 0, -TopLeft.Y)
 	end)
 end
 

@@ -89,3 +89,10 @@ The test accepts bundle source and an optional result callback. For local
 Potassium testing, `python build/test-server.py` binds a temporary receiver
 to `127.0.0.1:8643`; stop it after testing. It serves only the bundle, showcase
 and integration test, and writes test results to `.v2-runtime-results.jsonl`.
+
+## Notification position
+
+Notifications default to the bottom-right corner. Use
+`CloudUI:SetNotificationPosition("up")` for top-right, or
+`CloudUI:SetNotificationPosition("down")` for bottom-right. Existing notifications
+move with the stack. `SetNotificationLower(true/false)` remains supported.

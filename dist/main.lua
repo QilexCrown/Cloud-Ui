@@ -45158,7 +45158,7 @@ function NotificationModule:Init(ScreenGui)
 		Right = ScreenGui.AbsoluteSize.X - CalibrateFrame.AbsolutePosition.X
 
 		Frame.Size = UDim2.new(0, self.Width, 1, TopLeft.Y)
-		Frame.Position = UDim2.new(1, -Right, 0, -TopLeft.Y)
+		Frame.Position = UDim2.new(1, 0, 0, -TopLeft.Y)
 	end)
 end
 
@@ -59929,6 +59929,7 @@ function Bridge.Get(library)
         v2.Creator.ThemeModule:SetTheme(library.Theme)
     end
     library.V2, library.Island = v2, v2.Island
+    Bridge.SetNotificationPosition(library, library.NotificationPosition or "down")
     local originalSetTheme = library.SetTheme
     function library:SetTheme(theme)
         local result = originalSetTheme(self, theme)
@@ -60324,6 +60325,17 @@ function Bridge.AttachWindow(window, library, properties)
         if not window.Destroyed and not context.Destroying then window:Open() end
     end)
     return window
+end
+
+function Bridge.SetNotificationPosition(library, position)
+    assert(type(position) == "string", 'Notification position must be "up" or "down"')
+    position = string.lower(position)
+    assert(position == "up" or position == "down", 'Notification position must be "up" or "down"')
+    library.NotificationPosition = position
+    local v2 = Bridge.Get(library)
+    local module = v2._CloudRequire("components/ui/Notification")
+    module.Container.UIListLayout.VerticalAlignment = position == "down" and Enum.VerticalAlignment.Bottom or Enum.VerticalAlignment.Top
+    return library
 end
 
 function Bridge.Notify(library, properties)
@@ -64322,8 +64334,12 @@ function aa.Notify(az,aA)
 return a.load'cloudv2bridge'.Notify(aa,aA)
 end
 
-function aa.SetNotificationLower(az,aA)
-ay.SetLower(aA)
+function aa.SetNotificationPosition(self,position)
+return a.load'cloudv2bridge'.SetNotificationPosition(self,position)
+end
+
+function aa.SetNotificationLower(self,value)
+return a.load'cloudv2bridge'.SetNotificationPosition(self,value and "down" or "up")
 end
 
 function aa.SetFont(az,aA)

@@ -183,6 +183,7 @@ Motion:Button({Title = "Toggle sidebar icon rail", Icon = "solar:panel-left-line
 Motion:Paragraph({Title = "Keep context in view", Content = "Dropdowns, color pickers and expanded Island make the window translucent while the focused surface stays clear."})
 Motion:Button({Title = "Preview Island focus", OnClick = function() Window.WindowActivity:ShowAsBig() end})
 local Notifications = Effects:Tab({Title = "Notification", Icon = "solar:info-square-bold-duotone"})
+Notifications:Dropdown({Title = "Notification position", Values = {"down", "up"}, Value = "down", Callback = function(value) CloudUI:SetNotificationPosition(value) end})
 Notifications:Button({Title = "Show notification", OnClick = function() notify("Cloud UI", "Native notification with timed dismissal.") end})
 Notifications:Button({Title = "Notification with action", OnClick = function()
     CloudUI:Notify({Title = "Action notification", Content = "Choose Done to dismiss.", Duration = 8,

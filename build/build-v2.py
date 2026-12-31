@@ -123,6 +123,11 @@ def update_bundle():
     start = text.index("function aa.Notify(az,aA)")
     end = text.index("function aa.SetNotificationLower", start)
     text = text[:start] + "function aa.Notify(az,aA)\nreturn a.load'cloudv2bridge'.Notify(aa,aA)\nend\n\n" + text[end:]
+    start = text.index("function aa.SetNotificationLower(")
+    end = text.index("function aa.SetFont(", start)
+    text = text[:start] + "function aa.SetNotificationLower(self,value)\nreturn a.load'cloudv2bridge'.SetNotificationPosition(self,value and \"down\" or \"up\")\nend\n\n" + text[end:]
+    if "function aa.SetNotificationPosition(" not in text:
+        text = text.replace("function aa.SetNotificationLower(", "function aa.SetNotificationPosition(self,position)\nreturn a.load'cloudv2bridge'.SetNotificationPosition(self,position)\nend\n\nfunction aa.SetNotificationLower(", 1)
     dist.write_text(text, encoding="utf-8")
 
 

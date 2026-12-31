@@ -47,6 +47,7 @@ function Bridge.Get(library)
         v2.Creator.ThemeModule:SetTheme(library.Theme)
     end
     library.V2, library.Island = v2, v2.Island
+    Bridge.SetNotificationPosition(library, library.NotificationPosition or "down")
     local originalSetTheme = library.SetTheme
     function library:SetTheme(theme)
         local result = originalSetTheme(self, theme)
@@ -442,6 +443,17 @@ function Bridge.AttachWindow(window, library, properties)
         if not window.Destroyed and not context.Destroying then window:Open() end
     end)
     return window
+end
+
+function Bridge.SetNotificationPosition(library, position)
+    assert(type(position) == "string", 'Notification position must be "up" or "down"')
+    position = string.lower(position)
+    assert(position == "up" or position == "down", 'Notification position must be "up" or "down"')
+    library.NotificationPosition = position
+    local v2 = Bridge.Get(library)
+    local module = v2._CloudRequire("components/ui/Notification")
+    module.Container.UIListLayout.VerticalAlignment = position == "down" and Enum.VerticalAlignment.Bottom or Enum.VerticalAlignment.Top
+    return library
 end
 
 function Bridge.Notify(library, properties)

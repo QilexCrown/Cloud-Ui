@@ -174,8 +174,12 @@ function WindUI:Notify(Config)
 	return require("./v2/Bridge").Notify(WindUI, Config)
 end
 
+function WindUI:SetNotificationPosition(Position)
+	return require("./v2/Bridge").SetNotificationPosition(self, Position)
+end
+
 function WindUI:SetNotificationLower(Val)
-	Holder.SetLower(Val)
+	return self:SetNotificationPosition(Val and "down" or "up")
 end
 
 function WindUI:SetFont(FontId)
