@@ -69,6 +69,7 @@ check('Notification position default and switching',function()
     local module=UI.V2._CloudRequire('components/ui/Notification')
     local layout=module.Container.UIListLayout
     assert(UI.NotificationPosition=='down' and layout.VerticalAlignment==Enum.VerticalAlignment.Bottom)
+    assert(module.Container.UIPadding.PaddingBottom.Offset==129, 'Keep original bottom breathing room')
     UI:SetNotificationPosition('up')
     assert(layout.VerticalAlignment==Enum.VerticalAlignment.Top)
     UI:SetNotificationLower(true)

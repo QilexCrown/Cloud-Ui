@@ -55,7 +55,8 @@ function NotificationModule:Init(ScreenGui)
 			PaddingTop = UDim.new(0, self.Padding),
 			PaddingLeft = UDim.new(0, self.Padding),
 			PaddingRight = UDim.new(0, self.Padding),
-			PaddingBottom = UDim.new(0, self.Padding),
+			-- Original Cloud UI / WindUI: 100px lower gap plus 29px padding.
+			PaddingBottom = UDim.new(0, 100 + 116 / 4),
 		}),
 	})
 

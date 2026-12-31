@@ -92,7 +92,7 @@ and integration test, and writes test results to `.v2-runtime-results.jsonl`.
 
 ## Notification position
 
-Notifications default to the bottom-right corner. Use
+Notifications default to the bottom-right with the original 129px bottom gap. Use
 `CloudUI:SetNotificationPosition("up")` for top-right, or
 `CloudUI:SetNotificationPosition("down")` for bottom-right. Existing notifications
 move with the stack. `SetNotificationLower(true/false)` remains supported.
