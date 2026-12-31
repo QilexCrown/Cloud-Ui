@@ -8949,7 +8949,7 @@ function KeySystemModule:New(Properties, Library)
 
 	local InputFrame = InputModule:New({
 		Placeholder = "Enter a key...",
-		Icon = "solar:key-minimalistic-linear",
+		Icon = "solar:key-minimalistic-bold",
 
 		FullWidth = true,
 
@@ -8974,7 +8974,7 @@ function KeySystemModule:New(Properties, Library)
     local textBox=InputFrame.InputFrame.Highlight.TextBox
     textBox.AutomaticSize=Enum.AutomaticSize.None
     textBox.Size=UDim2.fromScale(1,1)
-    local clear=StretchButtonModule:New({Icon="lucide:x",IconSize=10,Size=20,
+    local clear=StretchButtonModule:New({Icon="solar:close-circle-bold",IconSize=12,Size=20,
         Parent=InputFrame.HolderFrame,Window=KeySystem,IsBlur=true,IconColor="White",
         OnClick=function()
             InputFrame:Set("")
@@ -9132,7 +9132,7 @@ function KeySystemModule:New(Properties, Library)
 
 	-- close btn
 	StretchButtonModule:New({
-		Icon = "lucide:x",
+		Icon = "solar:close-circle-bold",
 		IconSize = math.round(13 * Creator.GlobalScale),
 		Size = math.round(24 * Creator.GlobalScale),
 		Parent = Topbar.Content.Right,
@@ -9294,15 +9294,15 @@ function KeySystemModule:New(Properties, Library)
         text(details,"VerificationLabel","Verification",158,24)
         text(details,"Verification","Awaiting key",180,24,"Placeholder2")
         local function detailIcon(labelName,iconName,y)
-            local icon=Creator.IconsModule:GetImage({Icon=iconName,IconSize=14,IconTheme="White"})
-            icon.Name=labelName.."Icon";icon.Parent=details;icon.Position=UDim2.fromOffset(0,y+5)
+            local icon=Creator.IconsModule:GetImage({Icon=iconName,IconSize=16,IconTheme="White"})
+            icon.Name=labelName.."Icon";icon.Parent=details;icon.Position=UDim2.fromOffset(0,y+4)
             details[labelName].Position=UDim2.fromOffset(22,y)
             details[labelName].Size=UDim2.new((labelName=="Heading" or labelName=="VerificationLabel") and 1 or 0.44,-22,0,24)
         end
-        detailIcon("Heading","solar:gamepad-linear",0)
-        detailIcon("ExecutorLabel","solar:cpu-linear",96)
-        detailIcon("StatusLabel","solar:info-circle-linear",120)
-        detailIcon("VerificationLabel","solar:shield-check-linear",158)
+        detailIcon("Heading","solar:gamepad-bold",0)
+        detailIcon("ExecutorLabel","solar:cpu-bold",96)
+        detailIcon("StatusLabel","solar:info-circle-bold",120)
+        detailIcon("VerificationLabel","solar:shield-check-bold",158)
         KeySystem.DetailsFrame=details
         KeySystem.Input=InputFrame
         if Properties.PreviewImage then
